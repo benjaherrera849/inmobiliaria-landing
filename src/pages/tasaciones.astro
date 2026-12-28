@@ -1,0 +1,23 @@
+---
+import Layout from '../layouts/Layout.astro';
+import SeccionTasaciones from '../components/tasaciones/SeccionTasaciones.astro';
+import ProcesoTasacion from '../components/tasaciones/ProcesoTasacion.astro';
+import FormularioTasacion from '../components/tasaciones/FormularioTasacion.astro';
+import { beneficiosTasacion, pasosTasacion } from '../data/procesos';
+import { BRAND_CONTACT } from '../data/sitio';
+---
+
+<Layout
+  title={`Tasaciones en Olavarría | ${BRAND_CONTACT.fullName}`}
+  description="Tasación transparente para alquilar o vender tu propiedad en Olavarría, Buenos Aires. Conocé nuestro proceso paso a paso y solicitá tu evaluación sin cargo."
+  canonical="/tasaciones"
+  hideFloatingWhatsApp
+>
+  <SeccionTasaciones
+    titulo="Tasamos tu propiedad con datos reales y cero presión"
+    subtitulo="Estimación sin cargo basada en operaciones reales en tu barrio."
+  >
+    <ProcesoTasacion pasos={pasosTasacion} beneficios={beneficiosTasacion} />
+    <FormularioTasacion brokerFirstName={BRAND_CONTACT.brokerFirstName} />
+  </SeccionTasaciones>
+</Layout>

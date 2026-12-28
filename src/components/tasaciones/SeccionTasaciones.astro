@@ -1,0 +1,122 @@
+---
+import Icono from '../Icono.astro';
+
+interface Props {
+  titulo: string;
+  subtitulo: string;
+  backHref?: string;
+  backLabel?: string;
+}
+
+const {
+  titulo,
+  subtitulo,
+  backHref = '/',
+  backLabel = 'Volver al inicio',
+} = Astro.props;
+---
+
+<section class="tasaciones-hero">
+  <div class="container hero-inner">
+    <a href={backHref} class="back-link">
+      <Icono name="arrow-left" size={16} />
+      <span>{backLabel}</span>
+    </a>
+
+    <div class="hero-copy">
+      <h1>{titulo}</h1>
+      <p>{subtitulo}</p>
+      <a href="#solicitar" class="btn btn-primary hero-jump-btn advanced-hover">
+        <span>Ir al formulario de tasación ↓</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="tasaciones-body">
+  <div class="container body-grid">
+    <slot />
+  </div>
+</section>
+
+<style>
+  /* Cabecera sobre el mismo fondo unificado --color-background del resto del sitio */
+  .tasaciones-hero {
+    border-bottom: 1px solid var(--color-border);
+    background-color: var(--color-background);
+  }
+
+  /* Padding vertical de la cabecera */
+  .hero-inner {
+    padding-top: 1.5rem;
+    padding-bottom: 2.5rem;
+  }
+
+  /* Limita el ancho de lectura del título y la bajada */
+  .hero-copy {
+    max-width: 42rem;
+    margin-top: 1rem;
+  }
+
+  .hero-copy h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+  }
+
+  .hero-copy p {
+    margin-top: 0.625rem;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--color-muted-foreground);
+  }
+
+  /* Atajo en móvil/tablet para saltar directo al formulario sin scrollear todo el proceso */
+  .hero-jump-btn {
+    margin-top: 1.25rem;
+  }
+
+  /* Bloque principal de contenido */
+  .tasaciones-body {
+    padding: 2.5rem 0;
+  }
+
+  /* 1 columna en móvil que pasa a 2 columnas (paso a paso + formulario) en desktop */
+  .body-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  @media (min-width: 640px) {
+    .hero-inner {
+      padding-top: 2.5rem;
+      padding-bottom: 3.5rem;
+    }
+
+    .hero-copy h1 {
+      font-size: 2.25rem;
+    }
+
+    .hero-copy p {
+      font-size: 1rem;
+    }
+
+    .tasaciones-body {
+      padding: 3.5rem 0;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .hero-jump-btn {
+      display: none;
+    }
+
+    .body-grid {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      align-items: start;
+      gap: 2.5rem;
+    }
+  }
+</style>

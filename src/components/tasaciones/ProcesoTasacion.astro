@@ -1,0 +1,107 @@
+---
+import Icono from '../Icono.astro';
+import type { BeneficioItem, PasoProceso } from '../../types/ui';
+
+interface Props {
+  pasos: PasoProceso[];
+  beneficios: BeneficioItem[];
+}
+
+const { pasos, beneficios } = Astro.props;
+---
+
+<div id="proceso" class="process-col">
+  <div>
+    <h2 class="col-heading">Cómo funciona nuestro proceso paso a paso</h2>
+
+    <ol class="steps-grid">
+      {
+        pasos.map((paso) => (
+          <li class="card step-card">
+            <div class="step-top">
+              <div class="icon-box">
+                <Icono name={paso.icon} size={16} />
+              </div>
+              <span class="tabular-nums step-num">PASO {paso.numero}</span>
+            </div>
+            <h3>{paso.title}</h3>
+            <p>{paso.description}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+
+  <div class="card benefits-box">
+    <h2>Por qué elegirnos como propietarios</h2>
+    <div class="benefits-list">
+      {
+        beneficios.map((item) => (
+          <div class="icon-item">
+            <div class="icon-box">
+              <Icono name={item.icon} size={16} />
+            </div>
+            <div>
+              <h3>{item.title}</h3>
+              <p>{item.description}</p>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Columna izquierda de /tasaciones: separa pasos y diferenciales, con margen para #proceso */
+  .process-col {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    min-width: 0;
+    scroll-margin-top: 5.5rem;
+  }
+
+  /* Título del bloque de pasos */
+  .col-heading {
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  /* Ajuste puntual del rótulo "PASO 01" dentro de .step-top global */
+  .step-num {
+    letter-spacing: 0.06em;
+    color: var(--color-muted-foreground);
+  }
+
+  /* Recuadro con los 3 motivos para elegir la inmobiliaria (extiende .card unificada) */
+  .benefits-box {
+    padding: 1.25rem;
+  }
+
+  .benefits-box h2 {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .benefits-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .col-heading {
+      font-size: 1.5rem;
+    }
+
+    .benefits-box {
+      padding: 1.5rem;
+    }
+
+    .benefits-box h2 {
+      font-size: 1.125rem;
+    }
+  }
+</style>

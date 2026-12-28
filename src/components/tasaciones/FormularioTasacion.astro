@@ -1,0 +1,357 @@
+---
+import Icono from '../Icono.astro';
+import { buildWhatsAppUrl } from '../../utils/formato';
+
+interface Props {
+  brokerFirstName: string;
+}
+
+const { brokerFirstName } = Astro.props;
+
+const initialWaHref = buildWhatsAppUrl(
+  'Hola! Quiero solicitar una tasación para alquilar mi departamento.',
+);
+---
+
+<div id="solicitar" class="card form-card" data-valuation-widget>
+  {/* Vista de formulario */}
+  <div data-form-view>
+    <h2>Solicitá tu tasación gratuita</h2>
+    <p class="form-subtitle">
+      Completá los datos y {brokerFirstName} te responde en el día con comparables de tu zona.
+    </p>
+
+    <form class="valuation-form" data-valuation-form novalidate>
+      <div>
+        <span class="field-label">¿Qué querés hacer con tu propiedad?</span>
+        <div
+          class="segmented-tabs op-switch"
+          role="group"
+          aria-label="Objetivo de la tasación"
+          data-sliding-tabs="pill"
+        >
+          <button type="button" class="is-active" data-val-op="Alquilar" aria-pressed="true">
+            Alquilar
+          </button>
+          <button type="button" data-val-op="Vender" aria-pressed="false">Vender</button>
+        </div>
+      </div>
+
+      <div class="two-cols">
+        <div>
+          <label for="tas-tipo" class="field-label">Tipo de inmueble</label>
+          <select id="tas-tipo" name="tipo" class="field-select" data-field-tipo>
+            <option value="Departamento">Departamento</option>
+            <option value="Casa">Casa</option>
+            <option value="PH / Local">PH / Local</option>
+            <option value="Terreno">Terreno</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="tas-ambientes" class="field-label" data-amb-label>Ambientes *</label>
+          <select id="tas-ambientes" name="ambientes" required class="field-select" data-field-ambientes>
+            <option value="">Seleccioná...</option>
+            <option value="1 amb.">1 amb.</option>
+            <option value="2 amb.">2 amb.</option>
+            <option value="3 amb.">3 amb.</option>
+            <option value="4 amb.">4 amb.</option>
+            <option value="5+ amb.">5+ amb.</option>
+            <option value="No aplica">No aplica</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label for="tas-superficie" class="field-label">
+          Superficie aproximada <span class="label-opt">(opcional)</span>
+        </label>
+        <input
+          id="tas-superficie"
+          name="superficie"
+          type="text"
+          placeholder="Ej. 55 m²"
+          class="field-input"
+        />
+      </div>
+
+      <div>
+        <label for="tas-zona" class="field-label">Ciudad y barrio *</label>
+        <input
+          id="tas-zona"
+          name="zona"
+          type="text"
+          required
+          placeholder="Ej. Centro, San Vicente, Olavarría"
+          class="field-input"
+        />
+      </div>
+
+      <div class="two-cols">
+        <div>
+          <label for="tas-nombre" class="field-label">Tu nombre *</label>
+          <input
+            id="tas-nombre"
+            name="nombre"
+            type="text"
+            required
+            autocomplete="name"
+            placeholder="Ej. Lucía Fernández"
+            class="field-input"
+          />
+        </div>
+
+        <div>
+          <label for="tas-telefono" class="field-label">WhatsApp o teléfono *</label>
+          <input
+            id="tas-telefono"
+            name="telefono"
+            type="tel"
+            required
+            autocomplete="tel"
+            placeholder="Ej. 2284 45-1234"
+            class="field-input"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label for="tas-comentario" class="field-label">Comentario opcional</label>
+        <textarea
+          id="tas-comentario"
+          name="comentario"
+          rows="3"
+          placeholder="Contanos si tiene balcón, cochera, estado general o disponibilidad horaria..."
+          class="field-input form-textarea"
+        ></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-accent btn-lg btn-full icon-hover">
+          <span class="icon-hover-default">
+            <Icono name="send" size={16} />
+            <span>Solicitar tasación gratuita</span>
+          </span>
+          <span class="icon-hover-badge" aria-hidden="true">
+            <Icono name="send" size={18} />
+          </span>
+        </button>
+
+        <a
+          href={initialWaHref}
+          target="_blank"
+          rel="noreferrer noopener"
+          class="btn btn-whatsapp-outline btn-full icon-hover"
+          data-wa-direct
+        >
+          <span class="icon-hover-default">
+            <Icono name="whatsapp" size={16} />
+            <span>Consultar directo por WhatsApp</span>
+          </span>
+          <span class="icon-hover-badge" aria-hidden="true">
+            <Icono name="whatsapp" size={18} />
+          </span>
+        </a>
+      </div>
+    </form>
+  </div>
+
+  {/* Vista de confirmación post-envío */}
+  <div class="summary-view is-hidden" data-summary-view>
+    <div class="icon-box summary-icon">
+      <Icono name="check-circle" size={24} />
+    </div>
+
+    <div>
+      <h2>¡Recibimos tu solicitud!</h2>
+      <p class="form-subtitle">
+        {brokerFirstName} va a revisar los comparables de{' '}
+        <strong data-sum-zona-text></strong> y te contactará al{' '}
+        <strong class="tabular-nums" data-sum-telefono-text></strong>.
+      </p>
+    </div>
+
+    <dl class="summary-list">
+      <div><dt>Operación</dt><dd data-sum-operacion></dd></div>
+      <div><dt>Tipo</dt><dd data-sum-tipo></dd></div>
+      <div><dt>Ciudad / Barrio</dt><dd data-sum-zona></dd></div>
+      <div><dt>Ambientes</dt><dd data-sum-ambientes></dd></div>
+      <div class="is-hidden" data-sum-superficie-row>
+        <dt>Superficie aprox.</dt><dd data-sum-superficie></dd>
+      </div>
+      <div><dt>Contacto</dt><dd data-sum-nombre></dd></div>
+    </dl>
+
+    <div class="form-actions">
+      <a
+        href={initialWaHref}
+        target="_blank"
+        rel="noreferrer noopener"
+        class="btn btn-whatsapp btn-lg btn-full"
+        data-wa-summary
+      >
+        <Icono name="whatsapp" size={16} />
+        <span>Acelerar por WhatsApp ahora</span>
+      </a>
+
+      <button type="button" class="btn btn-outline btn-lg btn-full" data-reset-valuation>
+        Enviar otra propiedad
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { iniciarFormularioTasacion } from '../../utils/formulario-tasacion';
+
+  iniciarFormularioTasacion();
+</script>
+
+<style>
+  /* Extiende .card para el recuadro del formulario y deja margen al header sticky en #solicitar */
+  .form-card {
+    min-width: 0;
+    padding: 1.25rem;
+    scroll-margin-top: 5.5rem;
+  }
+
+  .form-card h2 {
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  /* Bajada debajo del título tanto en el formulario como en la confirmación */
+  .form-subtitle {
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: var(--color-muted-foreground);
+  }
+
+  .form-subtitle strong {
+    color: var(--color-foreground);
+  }
+
+  /* Apila los campos del formulario con separación pareja */
+  .valuation-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-top: 1.25rem;
+  }
+
+  /* Separa .field-label global respecto al control siguiente */
+  .valuation-form :global(.field-label) {
+    margin-bottom: 0.375rem;
+  }
+
+  /* Aclaración "(opcional)" más liviana junto a la etiqueta */
+  .label-opt {
+    font-weight: 400;
+    color: var(--color-muted-foreground);
+  }
+
+  /* Extiende .segmented-tabs global a 2 columnas con fondo suave Alquilar | Vender */
+  .op-switch {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
+    background-color: var(--color-surface-soft);
+  }
+
+  .op-switch :global(button) {
+    height: 2.5rem;
+    font-size: 0.875rem;
+  }
+
+  /* Adapta .field-input para permitir múltiples líneas redimensionables verticalmente */
+  .form-textarea {
+    height: auto;
+    padding: 0.625rem 0.875rem;
+    resize: vertical;
+  }
+
+  /* Variante secundaria outline de WhatsApp usada junto al CTA principal de tasación */
+  .btn-whatsapp-outline {
+    background-color: var(--color-card);
+    border-color: var(--color-border-whatsapp);
+    color: var(--color-whatsapp);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .btn-whatsapp-outline:hover {
+    box-shadow: var(--shadow-hover-whatsapp);
+  }
+
+  /* Agrupa pares de campos (Tipo+Ambientes, Nombre+Teléfono) en 2 columnas desde tablet */
+  .two-cols {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  /* Apila el botón principal y el botón secundario de WhatsApp */
+  .form-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    padding-top: 0.25rem;
+  }
+
+  /* Vista de resumen tras enviar la solicitud */
+  .summary-view {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  /* Agranda .icon-box a 48px para destacar el check de confirmación */
+  .summary-icon {
+    width: 3rem;
+    height: 3rem;
+    border-radius: var(--radius-lg);
+  }
+
+  /* Tabla clave-valor con los datos enviados */
+  .summary-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 1rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    background-color: var(--color-surface-soft);
+    font-size: 0.875rem;
+  }
+
+  .summary-list > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .summary-list dt {
+    color: var(--color-muted-foreground);
+  }
+
+  .summary-list dd {
+    margin: 0;
+    font-weight: 600;
+    text-align: right;
+  }
+
+  @media (min-width: 640px) {
+    .form-card {
+      padding: 1.75rem;
+    }
+
+    .form-card h2 {
+      font-size: 1.25rem;
+    }
+
+    .two-cols {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>
