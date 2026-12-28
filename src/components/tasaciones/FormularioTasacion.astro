@@ -1,5 +1,6 @@
 ---
 import Icono from '../Icono.astro';
+import SelectorCampo from '../SelectorCampo.astro';
 import { buildWhatsAppUrl } from '../../utils/formato';
 
 interface Props {
@@ -7,6 +8,23 @@ interface Props {
 }
 
 const { brokerFirstName } = Astro.props;
+
+const opcionesTipoTasacion = [
+  { value: 'Departamento', label: 'Departamento' },
+  { value: 'Casa', label: 'Casa' },
+  { value: 'PH / Local', label: 'PH / Local' },
+  { value: 'Terreno', label: 'Terreno' },
+] as const;
+
+const opcionesAmbientesTasacion = [
+  { value: '', label: 'Seleccioná...' },
+  { value: '1 amb.', label: '1 amb.' },
+  { value: '2 amb.', label: '2 amb.' },
+  { value: '3 amb.', label: '3 amb.' },
+  { value: '4 amb.', label: '4 amb.' },
+  { value: '5+ amb.', label: '5+ amb.' },
+  { value: 'No aplica', label: 'No aplica' },
+] as const;
 
 const initialWaHref = buildWhatsAppUrl(
   'Hola! Quiero solicitar una tasación para alquilar mi departamento.',
@@ -40,25 +58,25 @@ const initialWaHref = buildWhatsAppUrl(
       <div class="two-cols">
         <div>
           <label for="tas-tipo" class="field-label">Tipo de inmueble</label>
-          <select id="tas-tipo" name="tipo" class="field-select" data-field-tipo>
-            <option value="Departamento">Departamento</option>
-            <option value="Casa">Casa</option>
-            <option value="PH / Local">PH / Local</option>
-            <option value="Terreno">Terreno</option>
-          </select>
+          <SelectorCampo
+            id="tas-tipo"
+            name="tipo"
+            options={opcionesTipoTasacion}
+            ariaLabel="Tipo de inmueble"
+            selectAttr="data-field-tipo"
+          />
         </div>
 
         <div>
           <label for="tas-ambientes" class="field-label" data-amb-label>Ambientes *</label>
-          <select id="tas-ambientes" name="ambientes" required class="field-select" data-field-ambientes>
-            <option value="">Seleccioná...</option>
-            <option value="1 amb.">1 amb.</option>
-            <option value="2 amb.">2 amb.</option>
-            <option value="3 amb.">3 amb.</option>
-            <option value="4 amb.">4 amb.</option>
-            <option value="5+ amb.">5+ amb.</option>
-            <option value="No aplica">No aplica</option>
-          </select>
+          <SelectorCampo
+            id="tas-ambientes"
+            name="ambientes"
+            options={opcionesAmbientesTasacion}
+            ariaLabel="Ambientes"
+            required
+            selectAttr="data-field-ambientes"
+          />
         </div>
       </div>
 
@@ -208,11 +226,17 @@ const initialWaHref = buildWhatsAppUrl(
 </script>
 
 <style>
-  /* Extiende .card para el recuadro del formulario y deja margen al header sticky en #solicitar */
+  /* Extiende .card para el recuadro del formulario y eleva z-index si hay un desplegable abierto */
   .form-card {
+    position: relative;
+    z-index: 10;
     min-width: 0;
     padding: 1.25rem;
     scroll-margin-top: 5.5rem;
+  }
+
+  .form-card:has(:global(.custom-select.is-open)) {
+    z-index: 40;
   }
 
   .form-card h2 {

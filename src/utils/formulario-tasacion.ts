@@ -6,6 +6,7 @@
  */
 import { notifyToast, trackEvent } from './analytics';
 import { buildWhatsAppUrl } from './formato';
+import { sincronizarSelectorCampo } from './selectores-campo';
 
 export function iniciarFormularioTasacion() {
   const widget = document.querySelector<HTMLElement>('[data-valuation-widget]');
@@ -42,6 +43,7 @@ export function iniciarFormularioTasacion() {
     if (esTerreno && !ambSelect.value) ambSelect.value = 'No aplica';
     ambLabel.textContent = esTerreno ? 'Ambientes (opcional)' : 'Ambientes *';
     ambSelect.required = !esTerreno;
+    sincronizarSelectorCampo(ambSelect);
   }
 
   opButtons.forEach((btn) => {

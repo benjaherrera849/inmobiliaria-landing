@@ -1,0 +1,277 @@
+---
+import Icono from './Icono.astro';
+import type { NombreIcono } from '../types/ui';
+
+export interface OpcionSelector {
+  value: string;
+  label: string;
+}
+
+interface Props {
+  id: string;
+  name: string;
+  options: readonly OpcionSelector[];
+  value?: string;
+  ariaLabel: string;
+  icon?: NombreIcono;
+  required?: boolean;
+  selectAttr?: string;
+  class?: string;
+}
+
+const {
+  id,
+  name,
+  options,
+  value,
+  ariaLabel,
+  icon,
+  required = false,
+  selectAttr,
+  class: className,
+} = Astro.props;
+
+const selectedValue = value ?? options[0]?.value ?? '';
+const selectedOption = options.find((opt) => opt.value === selectedValue) ?? options[0];
+const menuId = `${id}-menu`;
+const extraAttrs = selectAttr ? { [selectAttr]: '' } : {};
+---
+
+<div class:list={['custom-select', className]} data-custom-select>
+  <select
+    id={id}
+    name={name}
+    required={required}
+    tabindex="-1"
+    aria-hidden="true"
+    class="native-select"
+    data-select-native
+    {...extraAttrs}
+  >
+    {
+      options.map((opt) => (
+        <option value={opt.value} selected={opt.value === selectedValue}>
+          {opt.label}
+        </option>
+      ))
+    }
+  </select>
+
+  <button
+    type="button"
+    class="select-trigger"
+    data-select-trigger
+    aria-haspopup="listbox"
+    aria-expanded="false"
+    aria-controls={menuId}
+    aria-label={ariaLabel}
+  >
+    <span class="select-trigger-main">
+      {icon && <Icono name={icon} size={16} class="select-leading-icon" />}
+      <span
+        class:list={[
+          'select-value truncate',
+          { 'is-placeholder': selectedOption?.value === '' && required },
+        ]}
+        data-select-value
+      >
+        {selectedOption?.label ?? ''}
+      </span>
+    </span>
+    <Icono name="chevron-right" size={14} class="select-chevron" />
+  </button>
+
+  <ul
+    id={menuId}
+    class="select-menu is-hidden"
+    role="listbox"
+    aria-label={ariaLabel}
+    data-select-menu
+  >
+    {
+      options.map((opt) => {
+        const isSelected = opt.value === selectedValue;
+        return (
+          <li role="none">
+            <button
+              type="button"
+              role="option"
+              class:list={['select-option', { 'is-selected': isSelected }]}
+              data-select-option={opt.value}
+              aria-selected={isSelected ? 'true' : 'false'}
+            >
+              <span>{opt.label}</span>
+              <Icono name="check" size={14} class="select-check" />
+            </button>
+          </li>
+        );
+      })
+    }
+  </ul>
+</div>
+
+<script>
+  import { initSelectoresCampo } from '../utils/selectores-campo';
+
+  initSelectoresCampo();
+</script>
+
+<style>
+  /* Contenedor posicionado del menú desplegable; sube el z-index al abrir para quedar sobre campos vecinos */
+  .custom-select {
+    position: relative;
+  }
+
+  .custom-select.is-open {
+    z-index: 45;
+  }
+
+  /* <select> nativo oculto visualmente para conservar FormData, eventos change y <label for="..."> */
+  .native-select {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+    pointer-events: none;
+  }
+
+  /* Botón trigger unificado con la estética del selector de ordenamiento de /propiedades */
+  .select-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    width: 100%;
+    height: 2.75rem;
+    padding: 0 0.75rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-input);
+    background-color: var(--color-card);
+    color: var(--color-foreground);
+    font-size: 1rem;
+    font-weight: 500;
+    text-align: left;
+    box-shadow: var(--shadow-xs);
+    cursor: pointer;
+    transition:
+      background-color 180ms ease,
+      border-color 200ms ease,
+      box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .select-trigger:hover:not([aria-invalid='true']) {
+    background-color: var(--color-hover);
+    box-shadow: var(--shadow-hover-brand);
+  }
+
+  .select-trigger[aria-expanded='true'] {
+    border-color: var(--color-border-brand);
+    background-color: var(--color-selected);
+    box-shadow: var(--shadow-active-brand);
+  }
+
+  .select-trigger[aria-invalid='true'] {
+    border-color: var(--color-destructive);
+  }
+
+  .select-trigger[aria-invalid='true']:focus {
+    box-shadow: 0 0 0 3px rgba(201, 59, 43, 0.2);
+  }
+
+  .select-trigger-main {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .select-trigger :global(.select-leading-icon) {
+    color: var(--color-muted-foreground);
+  }
+
+  .select-value.is-placeholder {
+    color: var(--color-muted-foreground);
+    font-weight: 400;
+  }
+
+  /* Chevron animado idéntico al selector de ordenamiento */
+  .select-trigger :global(.select-chevron) {
+    color: var(--color-muted-foreground);
+    transform: rotate(90deg);
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .select-trigger[aria-expanded='true'] :global(.select-chevron) {
+    transform: rotate(-90deg);
+  }
+
+  /* Menú flotante personalizado con tarjeta blanca, borde sutil y sombra flotante */
+  .select-menu {
+    position: absolute;
+    top: calc(100% + 0.375rem);
+    left: 0;
+    right: 0;
+    z-index: 45;
+    max-height: 15.5rem;
+    overflow-y: auto;
+    list-style: none;
+    margin: 0;
+    padding: 0.35rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    background-color: var(--color-card);
+    box-shadow: var(--shadow-float);
+  }
+
+  /* Opciones renderizadas en SSR o reconstruidas dinámicamente por JS (:global) */
+  .select-menu :global(.select-option) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.55rem 0.75rem;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-foreground);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition:
+      background-color 150ms ease,
+      color 150ms ease;
+  }
+
+  .select-menu :global(.select-option:hover) {
+    background-color: var(--color-hover);
+  }
+
+  .select-menu :global(.select-option.is-selected) {
+    background-color: var(--color-selected);
+    font-weight: 600;
+  }
+
+  .select-menu :global(.select-check) {
+    color: var(--color-primary);
+    opacity: 0;
+    transition: opacity 150ms ease;
+  }
+
+  .select-menu :global(.select-option.is-selected .select-check) {
+    opacity: 1;
+  }
+
+  @media (min-width: 640px) {
+    .select-trigger {
+      height: 2.5rem;
+      font-size: 0.875rem;
+    }
+  }
+</style>

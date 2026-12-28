@@ -603,9 +603,8 @@ textarea {
   font-weight: 600;
 }
 
-/* Campos de formulario unificados (16px en móvil para evitar el zoom automático de iOS) */
-.field-input,
-.field-select {
+/* Campos de texto unificados (16px en móvil para evitar el zoom automático de iOS) */
+.field-input {
   width: 100%;
   height: 2.75rem;
   padding: 0 0.75rem;
@@ -620,48 +619,32 @@ textarea {
     box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Reemplaza la flecha nativa desalineada por un chevron centrado a 0.75rem del borde derecho */
-.field-select {
-  appearance: none;
-  padding-right: 2.25rem;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23595e66' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 0.75rem center;
-  background-size: 0.875rem 0.875rem;
-  cursor: pointer;
-}
-
 .field-input::placeholder {
   color: var(--color-muted-foreground);
 }
 
-/* Mismo hover sutil de .btn-outline para todos los campos y selectores */
-.field-input:hover:not(:focus):not(:disabled):not([aria-invalid='true']),
-.field-select:hover:not(:focus):not(:disabled):not([aria-invalid='true']) {
+/* Mismo hover sutil de .btn-outline para todos los inputs */
+.field-input:hover:not(:focus):not(:disabled):not([aria-invalid='true']) {
   background-color: var(--color-hover);
   box-shadow: var(--shadow-hover-brand);
 }
 
-.field-input:focus,
-.field-select:focus {
+.field-input:focus {
   outline: none;
   border-color: var(--color-brand);
   box-shadow: 0 0 0 3px rgba(238, 118, 20, 0.2);
 }
 
-.field-input[aria-invalid='true'],
-.field-select[aria-invalid='true'] {
+.field-input[aria-invalid='true'] {
   border-color: var(--color-destructive);
 }
 
-.field-input[aria-invalid='true']:focus,
-.field-select[aria-invalid='true']:focus {
+.field-input[aria-invalid='true']:focus {
   box-shadow: 0 0 0 3px rgba(201, 59, 43, 0.2);
 }
 
 @media (min-width: 640px) {
-  .field-input,
-  .field-select {
+  .field-input {
     height: 2.5rem;
     font-size: 0.875rem;
   }
