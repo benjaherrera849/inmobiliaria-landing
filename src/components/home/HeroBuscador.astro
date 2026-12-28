@@ -14,18 +14,20 @@ const { cities, barrios, propiedades } = Astro.props;
 ---
 
 <section class="hero-section">
-  <Image
-    src={heroImg}
-    alt="Vista nocturna de Olavarría y el arroyo Tapalqué iluminado"
-    widths={[715]}
-    sizes="100vw"
-    format="webp"
-    quality={90}
-    loading="eager"
-    fetchpriority="high"
-    class="hero-bg"
-  />
-  <div class="hero-overlay" aria-hidden="true"></div>
+  <div class="hero-backdrop" aria-hidden="true">
+    <Image
+      src={heroImg}
+      alt="Vista nocturna de Olavarría y el arroyo Tapalqué iluminado"
+      widths={[715]}
+      sizes="100vw"
+      format="webp"
+      quality={90}
+      loading="eager"
+      fetchpriority="high"
+      class="hero-bg"
+    />
+    <div class="hero-overlay"></div>
+  </div>
 
   <div class="hero-inner">
     <div class="hero-copy">
@@ -47,12 +49,24 @@ const { cities, barrios, propiedades } = Astro.props;
 </section>
 
 <style>
-  /* Contenedor principal del Hero con fondo oscuro de respaldo mientras carga la foto nocturna */
+  /* Contenedor principal del Hero; z-index elevado sobre secciones siguientes (y bajo el Header z-50) */
   .hero-section {
     position: relative;
-    overflow: hidden;
+    z-index: 20;
     border-bottom: 1px solid var(--color-border);
     background-color: #161a1f;
+  }
+
+  .hero-section:has(:global(.custom-select.is-open)) {
+    z-index: 40;
+  }
+
+  /* Encapsula el recorte del fondo borroso para que no corte los menús flotantes del buscador */
+  .hero-backdrop {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
   }
 
   /* Foto nocturna de Olavarría con bokeh editorial para suavizar resolución y destacar el buscador */

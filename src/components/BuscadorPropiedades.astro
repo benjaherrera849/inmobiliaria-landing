@@ -1,5 +1,6 @@
 ---
 import Icono from './Icono.astro';
+import SelectorCampo from './SelectorCampo.astro';
 import {
   AMBIENTES_BUSCADOR,
   DEFAULT_CITIES,
@@ -22,6 +23,16 @@ const cityOptions = cities && cities.length > 0 ? cities : [...DEFAULT_CITIES];
 const multiCiudad = cityOptions.length > 1;
 const initialOperacion = mode === 'hero' ? 'Alquiler' : 'Todas';
 const moreFiltersId = `${mode}-more-filters`;
+
+const opcionesCiudad = [
+  { value: '', label: 'Cualquiera' },
+  ...cityOptions.map((city) => ({ value: city, label: city })),
+];
+const opcionesTipo = [{ value: 'Todos', label: 'Cualquiera' }, ...TIPOS_BUSCADOR];
+const opcionesBarrio = [
+  { value: '', label: 'Cualquiera' },
+  ...barrios.map((barrio) => ({ value: barrio, label: barrio })),
+];
 ---
 
 <form
@@ -87,33 +98,44 @@ const moreFiltersId = `${mode}-more-filters`;
           <div>
             <label for={`${mode}-ciudad`} class="field-label">Ciudad</label>
             <div class="input-wrap">
-              <span class="input-prefix" aria-hidden="true">
-                <Icono name="map-pin" size={16} />
-              </span>
-              <select id={`${mode}-ciudad`} name="q" data-field-city class="field-select has-icon">
-                <option value="">Todas las ciudades</option>
-                {cityOptions.map((city) => <option value={city}>{city}</option>)}
-              </select>
+              <SelectorCampo
+                id={`${mode}-ciudad`}
+                name="q"
+                options={opcionesCiudad}
+                ariaLabel="Ciudad"
+                icon="map-pin"
+                selectAttr="data-field-city"
+              />
             </div>
           </div>
         )
       }
 
       <div>
+        <label for={`${mode}-tipo`} class="field-label">Tipo</label>
+        <div class="input-wrap">
+          <SelectorCampo
+            id={`${mode}-tipo`}
+            name="tipo"
+            options={opcionesTipo}
+            ariaLabel="Tipo de propiedad"
+            icon="home"
+            selectAttr="data-field-tipo"
+          />
+        </div>
+      </div>
+
+      <div>
         <label for={`${mode}-barrio`} class="field-label">Barrio</label>
         <div class="input-wrap">
-          <span class="input-prefix" aria-hidden="true">
-            <Icono name="map-pin" size={16} />
-          </span>
-          <select
+          <SelectorCampo
             id={`${mode}-barrio`}
             name="barrio"
-            data-field-barrio
-            class="field-select has-icon"
-          >
-            <option value="">Todos los barrios</option>
-            {barrios.map((barrio) => <option value={barrio}>{barrio}</option>)}
-          </select>
+            options={opcionesBarrio}
+            ariaLabel="Barrio"
+            icon="map-pin"
+            selectAttr="data-field-barrio"
+          />
         </div>
       </div>
 
@@ -136,7 +158,7 @@ const moreFiltersId = `${mode}-more-filters`;
       </div>
     </div>
 
-    <div class="more-wrap">
+    <div class="more-wrap" data-more-filters-wrap>
       <button
         type="button"
         class="btn btn-outline more-filters-btn"
@@ -168,25 +190,6 @@ const moreFiltersId = `${mode}-more-filters`;
     </div>
 
     <div id={moreFiltersId} class="boxes-section is-collapsible" data-boxes-section>
-      <div class="boxes-row">
-        <span class="boxes-label">Tipo</span>
-        <div class="boxes-grid-2">
-          {
-            TIPOS_BUSCADOR.map((tipo) => (
-              <button
-                type="button"
-                class="filter-box"
-                data-tipo-box={tipo.value}
-                aria-pressed="false"
-              >
-                <Icono name="check" size={14} class="box-check is-hidden" />
-                <span>{tipo.label}</span>
-              </button>
-            ))
-          }
-        </div>
-      </div>
-
       <div class="boxes-row">
         <span class="boxes-label">Ambientes</span>
         <div class="boxes-flex">
@@ -245,10 +248,16 @@ const moreFiltersId = `${mode}-more-filters`;
 </script>
 
 <style>
-  /* Extiende .card; sobre el Hero oscuro usa sombra flotante más profunda */
+  /* Extiende .card; mantiene overflow visible y sube z-index sobre la barra y grilla del catálogo */
   .search-form {
-    overflow: hidden;
+    position: relative;
+    z-index: 20;
+    overflow: visible;
     text-align: left;
+  }
+
+  .search-form:has(:global(.custom-select.is-open)) {
+    z-index: 40;
   }
 
   .search-form.is-hero {
@@ -346,7 +355,7 @@ const moreFiltersId = `${mode}-more-filters`;
   }
 
   /* Altura uniforme (44px) en selectores e input del buscador para alinear exacto con los botones */
-  .input-wrap .field-select,
+  .input-wrap :global(.select-trigger),
   .input-wrap .field-input {
     height: 2.75rem;
   }
@@ -367,11 +376,7 @@ const moreFiltersId = `${mode}-more-filters`;
     font-weight: 600;
   }
 
-  /* Padding izquierdo extra según el ancho del prefijo (pin, "$" o "USD") */
-  .has-icon {
-    padding-left: 2.25rem;
-  }
-
+  /* Padding izquierdo extra según el ancho del prefijo ("$" o "USD") */
   .is-ars {
     padding-left: 1.75rem;
   }
@@ -570,8 +575,24 @@ const moreFiltersId = `${mode}-more-filters`;
       padding: 1.25rem;
     }
 
-    .search-body.has-price .primary-fields {
+    .primary-fields {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .search-body.has-price .primary-fields {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .search-body.no-more-filters {
+      grid-template-areas:
+        'fields fields'
+        'submit submit'
+        'hint hint'
+        'boxes boxes';
+    }
+
+    .search-body.no-more-filters .submit-wrap {
+      justify-content: flex-end;
     }
 
     .more-filters-btn {
@@ -616,16 +637,28 @@ const moreFiltersId = `${mode}-more-filters`;
       column-gap: 0.75rem;
     }
 
+    .search-body.no-more-filters {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        'fields submit'
+        'hint hint'
+        'boxes boxes';
+    }
+
+    .primary-fields {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
     .search-body.has-price .primary-fields {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
     .search-body.has-price.has-city .primary-fields {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
     .search-body:not(.has-price).has-city .primary-fields {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
     /* Compensa el alto de .field-label (1rem) + margin-top de .input-wrap (0.375rem) para alinear botones */

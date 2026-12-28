@@ -56,6 +56,9 @@ export const TIPOS_BUSCADOR: { value: TipoPropiedad | 'Otros'; label: string }[]
   { value: 'Otros', label: 'Otro' },
 ];
 
+// Tipos de propiedad que no utilizan filtros de ambientes ni características residenciales.
+export const TIPOS_SIN_FILTROS_EXTRA = new Set<string>(['Terreno', 'Otros']);
+
 export const AMBIENTES_BUSCADOR = [
   { value: '1', label: '1' },
   { value: '2', label: '2' },

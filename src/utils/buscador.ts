@@ -10,11 +10,13 @@ import type {
 } from '../types/propiedad';
 import { trackEvent } from './analytics';
 import {
+  admiteFiltrosExtra,
   contarCoincidencias,
   FILTROS_VACIOS,
   serializarFiltrosAURL,
   tieneFiltrosActivos,
 } from './filtros';
+import { sincronizarSelectorCampo } from './selectores-campo';
 
 const CLAVES_FILTROS = FILTROS_BUSCADOR.map((item) => item.key);
 
@@ -111,7 +113,7 @@ function sincronizarOpcionesBarrio(
   barrioSelect.innerHTML = '';
   const optTodos = document.createElement('option');
   optTodos.value = '';
-  optTodos.textContent = 'Todos los barrios';
+  optTodos.textContent = 'Cualquiera';
   barrioSelect.appendChild(optTodos);
 
   barriosFiltrados.forEach((b) => {
@@ -125,6 +127,7 @@ function sincronizarOpcionesBarrio(
     state.barrio = '';
   }
   barrioSelect.value = state.barrio;
+  sincronizarSelectorCampo(barrioSelect);
 }
 
 // En el Hero "Alquiler" es el estado inicial, así que solo mostramos conteo si el usuario tocó algo o cambió filtros.
@@ -157,6 +160,7 @@ function iniciarBuscador(form: HTMLFormElement) {
   const opTabs = Array.from(form.querySelectorAll<HTMLButtonElement>('[data-op-tab]'));
   const primaryGrid = form.querySelector<HTMLElement>('[data-primary-grid]');
   const citySelect = form.querySelector<HTMLSelectElement>('[data-field-city]');
+  const tipoSelect = form.querySelector<HTMLSelectElement>('[data-field-tipo]');
   const barrioSelect = form.querySelector<HTMLSelectElement>('[data-field-barrio]');
   const priceField = form.querySelector<HTMLElement>('[data-price-field]');
   const priceLabel = form.querySelector<HTMLElement>('[data-price-label]');
@@ -167,11 +171,11 @@ function iniciarBuscador(form: HTMLFormElement) {
   const submitLabel = form.querySelector<HTMLElement>('[data-submit-label]');
   const zeroHint = form.querySelector<HTMLElement>('[data-zero-hint]');
   const zeroClearBtn = form.querySelector<HTMLButtonElement>('[data-zero-clear]');
+  const moreWrap = form.querySelector<HTMLElement>('[data-more-filters-wrap]');
   const moreBtn = form.querySelector<HTMLButtonElement>('[data-more-filters-toggle]');
   const moreLabel = form.querySelector<HTMLElement>('[data-more-filters-label]');
   const moreCount = form.querySelector<HTMLElement>('[data-more-filters-count]');
   const boxesSection = form.querySelector<HTMLElement>('[data-boxes-section]');
-  const tipoBtns = form.querySelectorAll<HTMLButtonElement>('[data-tipo-box]');
   const ambBtns = form.querySelectorAll<HTMLButtonElement>('[data-amb-box]');
   const featureBtns = form.querySelectorAll<HTMLButtonElement>('[data-feature-box]');
 
@@ -213,9 +217,21 @@ function iniciarBuscador(form: HTMLFormElement) {
     submitBtn.disabled = mode === 'hero' && sinResultados;
   }
 
+  // Limpia ambientes y características residenciales (y pliega el acordeón) para tipos como Terreno u Otro.
+  function limpiarFiltrosExtra() {
+    state.ambientes = [];
+    CLAVES_FILTROS.forEach((key) => {
+      state[key] = false;
+    });
+    boxesSection?.classList.remove('is-expanded');
+    moreBtn?.setAttribute('aria-expanded', 'false');
+    if (moreLabel) moreLabel.textContent = 'Más filtros';
+  }
+
   function actualizarVista() {
     const esTodas = state.operacion === 'Todas';
     const esVenta = state.operacion === 'Venta';
+    const soportaExtras = admiteFiltrosExtra(state.tipo);
 
     opTabs.forEach((btn) => {
       const activo = btn.dataset.opTab === state.operacion;
@@ -225,7 +241,10 @@ function iniciarBuscador(form: HTMLFormElement) {
     });
 
     primaryGrid?.classList.toggle('has-price', !esTodas);
+    primaryGrid?.classList.toggle('no-more-filters', !soportaExtras);
     priceField?.classList.toggle('is-hidden', esTodas);
+    moreWrap?.classList.toggle('is-hidden', !soportaExtras);
+    boxesSection?.classList.toggle('is-hidden', !soportaExtras);
 
     if (priceLabel && pricePrefix && priceInput) {
       priceLabel.textContent = esVenta ? 'Precio máx. (USD)' : 'Precio máx. ($)';
@@ -237,19 +256,19 @@ function iniciarBuscador(form: HTMLFormElement) {
 
     if (citySelect && citySelect.value !== state.q) {
       citySelect.value = state.q;
+      sincronizarSelectorCampo(citySelect);
       if (barrioSelect) sincronizarOpcionesBarrio(barrioSelect, propiedades, state);
+    }
+
+    if (tipoSelect && tipoSelect.value !== state.tipo) {
+      tipoSelect.value = state.tipo;
+      sincronizarSelectorCampo(tipoSelect);
     }
 
     if (barrioSelect && barrioSelect.value !== state.barrio) {
       barrioSelect.value = state.barrio;
+      sincronizarSelectorCampo(barrioSelect);
     }
-
-    tipoBtns.forEach((btn) => {
-      const activo = btn.dataset.tipoBox === state.tipo;
-      btn.classList.toggle('is-active', activo);
-      btn.setAttribute('aria-pressed', String(activo));
-      btn.querySelector('.box-check')?.classList.toggle('is-hidden', !activo);
-    });
 
     ambBtns.forEach((btn) => {
       const activo = state.ambientes.includes(Number(btn.dataset.ambBox));
@@ -273,8 +292,7 @@ function iniciarBuscador(form: HTMLFormElement) {
     const caracteristicasActivas = CLAVES_FILTROS.filter(
       (key) => state[key] && (key !== 'credito' || esVenta),
     ).length;
-    const boxesActivos =
-      (state.tipo !== 'Todos' ? 1 : 0) + state.ambientes.length + caracteristicasActivas;
+    const boxesActivos = soportaExtras ? state.ambientes.length + caracteristicasActivas : 0;
 
     if (moreCount) {
       moreCount.textContent = String(boxesActivos);
@@ -339,6 +357,15 @@ function iniciarBuscador(form: HTMLFormElement) {
     actualizarVista();
   });
 
+  tipoSelect?.addEventListener('change', () => {
+    usuarioModificoFiltro = true;
+    state.tipo = tipoSelect.value || 'Todos';
+    if (!admiteFiltrosExtra(state.tipo)) {
+      limpiarFiltrosExtra();
+    }
+    actualizarVista();
+  });
+
   barrioSelect?.addEventListener('change', () => {
     usuarioModificoFiltro = true;
     state.barrio = barrioSelect.value;
@@ -381,15 +408,6 @@ function iniciarBuscador(form: HTMLFormElement) {
     if (moreLabel) moreLabel.textContent = abierto ? 'Menos filtros' : 'Más filtros';
   });
 
-  tipoBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      usuarioModificoFiltro = true;
-      const valor = btn.dataset.tipoBox || 'Todos';
-      state.tipo = state.tipo === valor ? 'Todos' : valor;
-      actualizarVista();
-    });
-  });
-
   ambBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       usuarioModificoFiltro = true;
@@ -417,6 +435,9 @@ function iniciarBuscador(form: HTMLFormElement) {
       ambientes: [...nuevos.ambientes],
       credito: nuevos.operacion === 'Venta' && nuevos.credito,
     });
+    if (!admiteFiltrosExtra(state.tipo)) {
+      limpiarFiltrosExtra();
+    }
     usuarioModificoFiltro = tieneFiltrosActivos(state);
     if (priceInput) {
       priceInput.value = nuevos.precioMax ? formatearMiles(nuevos.precioMax) : '';

@@ -1,5 +1,10 @@
-import { MAX_SEARCH_PRICE } from '../data/sitio';
+import { MAX_SEARCH_PRICE, TIPOS_SIN_FILTROS_EXTRA } from '../data/sitio';
 import type { FiltrosBusqueda, OrdenCatalogo, PropiedadFiltrable } from '../types/propiedad';
+
+// Indica si el tipo elegido admite filtros residenciales adicionales (ambientes, cochera, mascotas, etc.).
+export function admiteFiltrosExtra(tipo: string): boolean {
+  return !TIPOS_SIN_FILTROS_EXTRA.has(tipo);
+}
 
 const ORDENES_VALIDOS = new Set<OrdenCatalogo>([
   'destacadas',
@@ -57,20 +62,22 @@ export function parseFiltrosDesdeURL(params: URLSearchParams): FiltrosBusqueda {
   const paginaNum = Math.floor(Number(params.get('pagina')));
   const pagina = Number.isFinite(paginaNum) && paginaNum >= 1 ? paginaNum : 1;
 
+  const tipo = params.get('tipo')?.trim() || 'Todos';
+  const conExtras = admiteFiltrosExtra(tipo);
   const isTrue = (key: string) => params.get(key) === 'true' || params.get(key) === '1';
 
   return {
     operacion,
-    tipo: params.get('tipo')?.trim() || 'Todos',
+    tipo,
     q: params.get('q')?.trim() || '',
     barrio: params.get('barrio')?.trim() || '',
-    ambientes: parseAmbientesParam(params.get('ambientes')),
+    ambientes: conExtras ? parseAmbientesParam(params.get('ambientes')) : [],
     precioMax,
-    mascotas: isTrue('mascotas'),
-    patio: isTrue('patio'),
-    cochera: isTrue('cochera'),
-    parrilla: isTrue('parrilla'),
-    credito: operacion === 'Venta' && isTrue('credito'),
+    mascotas: conExtras && isTrue('mascotas'),
+    patio: conExtras && isTrue('patio'),
+    cochera: conExtras && isTrue('cochera'),
+    parrilla: conExtras && isTrue('parrilla'),
+    credito: conExtras && operacion === 'Venta' && isTrue('credito'),
     orden,
     pagina,
   };
@@ -79,19 +86,22 @@ export function parseFiltrosDesdeURL(params: URLSearchParams): FiltrosBusqueda {
 // Arma solo los query params activos para mantener URLs cortas y compartibles.
 export function serializarFiltrosAURL(filtros: FiltrosBusqueda): URLSearchParams {
   const params = new URLSearchParams();
+  const conExtras = admiteFiltrosExtra(filtros.tipo);
   if (filtros.operacion !== 'Todas') params.set('operacion', filtros.operacion);
   if (filtros.tipo && filtros.tipo !== 'Todos') params.set('tipo', filtros.tipo);
   if (filtros.q.trim()) params.set('q', filtros.q.trim());
   if (filtros.barrio.trim()) params.set('barrio', filtros.barrio.trim());
-  if (filtros.ambientes.length > 0) params.set('ambientes', filtros.ambientes.join(','));
+  if (conExtras && filtros.ambientes.length > 0) {
+    params.set('ambientes', filtros.ambientes.join(','));
+  }
   if (filtros.operacion !== 'Todas' && filtros.precioMax) {
     params.set('precioMax', String(filtros.precioMax));
   }
-  if (filtros.mascotas) params.set('mascotas', 'true');
-  if (filtros.patio) params.set('patio', 'true');
-  if (filtros.cochera) params.set('cochera', 'true');
-  if (filtros.parrilla) params.set('parrilla', 'true');
-  if (filtros.operacion === 'Venta' && filtros.credito) params.set('credito', 'true');
+  if (conExtras && filtros.mascotas) params.set('mascotas', 'true');
+  if (conExtras && filtros.patio) params.set('patio', 'true');
+  if (conExtras && filtros.cochera) params.set('cochera', 'true');
+  if (conExtras && filtros.parrilla) params.set('parrilla', 'true');
+  if (conExtras && filtros.operacion === 'Venta' && filtros.credito) params.set('credito', 'true');
   if (filtros.orden !== 'destacadas') params.set('orden', filtros.orden);
   if (filtros.pagina > 1) params.set('pagina', String(filtros.pagina));
   return params;
