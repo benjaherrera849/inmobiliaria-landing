@@ -116,12 +116,14 @@ const filasVentanas = [34.5, 37.8, 41.1, 44.4, 47.7, 51, 54.3];
     width: calc(3.1rem * 265 / 76);
   }
 
-  /* Ubicación geográfica opcional al pie del logo en el Footer */
+  /* Ubicación geográfica destacada con la tipografía display (Outfit) debajo del logo en el Footer */
   .brand-city {
-    margin-top: 0.875rem;
-    font-size: 0.75rem;
-    font-weight: 500;
-    color: var(--color-muted-foreground);
+    margin-top: 0.75rem;
+    font-family: var(--font-display);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--color-primary);
   }
 
   @media (min-width: 640px) {

@@ -50,3 +50,17 @@ export const ACCESOS_CATALOGO_SEO: AccesoRapidoSeo[] = [
   { label: 'Propiedades apto crédito', href: '/propiedades?operacion=Venta&credito=1' },
   { label: 'Tasaciones en Olavarría', href: '/tasaciones' },
 ];
+
+/**
+ * Barrios principales de Olavarría usados para enlaces internos discretos en el Footer.
+ */
+export const BARRIOS_OLAVARRIA_SEO: string[] = [
+  'Centro',
+  'Los Robles',
+  'Luján',
+  'Mariano Moreno',
+  'Parque Mitre',
+  'Pueblo Nuevo',
+  'San Vicente',
+  'Villa Floresta',
+];

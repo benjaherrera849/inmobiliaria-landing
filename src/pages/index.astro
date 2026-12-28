@@ -8,7 +8,7 @@ import ExploradorMapa from '../components/home/ExploradorMapa.astro';
 import PuenteTasaciones from '../components/home/PuenteTasaciones.astro';
 import InformacionLocalFaq from '../components/home/InformacionLocalFaq.astro';
 import { beneficiosPuenteHome } from '../data/procesos';
-import { ACCESOS_CATALOGO_SEO, FAQ_INMOBILIARIA } from '../data/seo';
+import { FAQ_INMOBILIARIA } from '../data/seo';
 import { BRAND_CONTACT } from '../data/sitio';
 import {
   fetchCatalogoPublico,
@@ -37,9 +37,5 @@ const ogHero = await getImage({ src: ogPropImg, width: 1200, format: 'jpeg' });
   <PropiedadesDestacadas propiedades={destacadas} hideCityBadge={ciudades.length <= 1} />
   <ExploradorMapa propiedades={propiedades} />
   <PuenteTasaciones beneficios={beneficiosPuenteHome} />
-  <InformacionLocalFaq
-    barrios={barrios}
-    accesos={ACCESOS_CATALOGO_SEO}
-    faqs={FAQ_INMOBILIARIA}
-  />
+  <InformacionLocalFaq faqs={FAQ_INMOBILIARIA} />
 </Layout>

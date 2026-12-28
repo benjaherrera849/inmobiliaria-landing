@@ -1,6 +1,7 @@
 ---
 import BrandLogo from './BrandLogo.astro';
 import Icono from './Icono.astro';
+import { ACCESOS_CATALOGO_SEO, BARRIOS_OLAVARRIA_SEO } from '../data/seo';
 import type { BrandContact } from '../data/sitio';
 
 interface Props {
@@ -13,7 +14,7 @@ const currentYear = new Date().getFullYear();
 
 <footer id="contacto" class="site-footer">
   <div class="container footer-grid">
-    <div>
+    <div class="footer-brand">
       <BrandLogo brandName={contact.fullName} city={contact.city} showTagline />
       <p class="footer-desc">
         Alquileres, compra, venta y tasaciones en Olavarría, Buenos Aires. Atención cercana con
@@ -23,54 +24,72 @@ const currentYear = new Date().getFullYear();
         <strong>{contact.brokerFullName}</strong> · {contact.brokerRole} ·{' '}
         {contact.brokerMatricula}
       </p>
+      <a
+        href={contact.crmUrl}
+        target="_blank"
+        rel="nofollow noreferrer noopener"
+        class="footer-item footer-crm"
+      >
+        <span>Acceso CRM interno</span>
+        <Icono name="arrow-up-right" size={14} />
+      </a>
     </div>
 
-    <div class="footer-col">
+    <div class="footer-col footer-contact">
       <p class="footer-heading">Contacto</p>
-      <address class="footer-address">
-        <p class="footer-row">
-          <Icono name="map-pin" size={16} class="text-primary" />
+      <address class="footer-list">
+        <p class="footer-item">
+          <Icono name="map-pin" size={15} class="text-primary" />
           <span>{contact.address}</span>
         </p>
-        <p class="footer-row">
-          <Icono name="clock" size={16} class="text-primary" />
+        <p class="footer-item">
+          <Icono name="clock" size={15} class="text-primary" />
           <span>{contact.hours}</span>
         </p>
-        <a href={contact.phoneHref} class="footer-row">
-          <Icono name="phone" size={16} class="text-primary" />
+        <a href={contact.phoneHref} class="footer-item">
+          <Icono name="phone" size={15} class="text-primary" />
           <span>{contact.phoneDisplay}</span>
         </a>
-        <a href={`mailto:${contact.email}`} class="footer-row">
-          <Icono name="mail" size={16} class="text-primary" />
+        <a href={`mailto:${contact.email}`} class="footer-item">
+          <Icono name="mail" size={15} class="text-primary" />
           <span>{contact.email}</span>
         </a>
         <a
           href={contact.instagramUrl}
           target="_blank"
           rel="noreferrer noopener"
-          class="footer-row"
+          class="footer-item"
         >
-          <Icono name="instagram" size={16} class="text-primary" />
+          <Icono name="instagram" size={15} class="text-primary" />
           <span>{contact.instagramHandle}</span>
         </a>
       </address>
     </div>
 
     <div class="footer-col">
-      <p class="footer-heading">Accesos</p>
-      <a href="/propiedades?operacion=Alquiler" class="footer-row">Alquileres en Olavarría</a>
-      <a href="/propiedades?operacion=Venta" class="footer-row">Propiedades en venta</a>
-      <a href="/propiedades" class="footer-row">Catálogo completo</a>
-      <a href="/tasaciones" class="footer-row">Tasaciones en Olavarría</a>
-      <a
-        href={contact.crmUrl}
-        target="_blank"
-        rel="nofollow noreferrer noopener"
-        class="footer-row footer-crm"
-      >
-        <span>Acceso CRM interno</span>
-        <Icono name="arrow-up-right" size={14} />
-      </a>
+      <p class="footer-heading">Búsquedas</p>
+      <div class="footer-list">
+        {
+          ACCESOS_CATALOGO_SEO.map((acceso) => (
+            <a href={acceso.href} class="footer-item">
+              {acceso.label}
+            </a>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="footer-col">
+      <p class="footer-heading">Barrios</p>
+      <div class="footer-list">
+        {
+          BARRIOS_OLAVARRIA_SEO.map((barrio) => (
+            <a href={`/propiedades?barrio=${encodeURIComponent(barrio)}`} class="footer-item">
+              {barrio}
+            </a>
+          ))
+        }
+      </div>
     </div>
   </div>
 
@@ -86,26 +105,34 @@ const currentYear = new Date().getFullYear();
     background-color: var(--color-card);
   }
 
-  /* Grilla de 1 columna en móvil que pasa a 3 columnas (Marca, Contacto, Accesos) en desktop */
+  /* Mobile-first: grilla de 2 columnas para que Búsquedas y Barrios queden lado a lado sin desperdiciar espacio */
   .footer-grid {
     display: grid;
-    gap: 2rem;
-    padding-top: 3rem;
-    padding-bottom: 3rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 1.75rem 1.25rem;
+    padding-top: 2.25rem;
+    padding-bottom: 2.25rem;
   }
 
-  /* Texto descriptivo corto debajo del logo */
+  /* En móvil la marca y el bloque de contacto ocupan el ancho completo */
+  .footer-brand,
+  .footer-contact {
+    grid-column: 1 / -1;
+  }
+
+  /* Texto descriptivo unificado a 0.875rem igual que el resto de las columnas */
   .footer-desc {
-    margin-top: 0.875rem;
+    margin-top: 0.75rem;
     max-width: 24rem;
     font-size: 0.875rem;
-    line-height: 1.6;
+    line-height: 1.55;
     color: var(--color-muted-foreground);
   }
 
-  /* Identificación legal del martillero responsable y número de matrícula */
+  /* Identificación legal del martillero responsable */
   .footer-matricula {
-    margin-top: 0.75rem;
+    margin-top: 0.625rem;
     max-width: 24rem;
     font-size: 0.75rem;
     line-height: 1.5;
@@ -116,46 +143,53 @@ const currentYear = new Date().getFullYear();
     color: var(--color-foreground);
   }
 
-  /* Columna vertical de enlaces y datos de contacto */
+  /* Columna base con tipografía y alineación unificadas */
   .footer-col {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    font-size: 0.875rem;
-    color: var(--color-muted-foreground);
+    min-width: 0;
   }
 
-  /* Resetea itálica nativa de <address> manteniendo el apilado de filas de contacto */
-  .footer-address {
+  /* Título de cada columna con tamaño y margen consistentes */
+  .footer-heading {
+    margin-bottom: 0.625rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--color-foreground);
+  }
+
+  /* Lista vertical compartida por Contacto (<address>), Búsquedas y Barrios */
+  .footer-list {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: 0.125rem;
     font-style: normal;
   }
 
-  /* Título de cada columna ("Contacto", "Accesos") */
-  .footer-heading {
-    margin-bottom: 0.5rem;
-    font-weight: 600;
-    color: var(--color-foreground);
-  }
-
-  /* Fila táctil de 40px mínimo para que los enlaces tel/mailto/rutas sean cómodos en móvil */
-  .footer-row {
-    display: flex;
+  /* Tamaño y ritmo visual idéntico para todos los enlaces y filas del Footer */
+  .footer-item {
+    display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    min-height: 2.5rem;
+    padding: 0.3rem 0;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: var(--color-muted-foreground);
     text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
     transition: color 150ms ease;
   }
 
-  a.footer-row:hover {
+  .footer-item :global(svg) {
+    flex-shrink: 0;
+  }
+
+  a.footer-item:hover {
     color: var(--color-foreground);
   }
 
-  /* Destaca en color primario el acceso al CRM interno */
+  /* Destaca en color primario el acceso al CRM interno manteniendo el mismo tamaño de fuente */
   .footer-crm {
+    margin-top: 0.5rem;
     font-weight: 600;
     color: var(--color-primary);
   }
@@ -174,11 +208,25 @@ const currentYear = new Date().getFullYear();
     color: var(--color-muted-foreground);
   }
 
-  @media (min-width: 768px) {
+  @media (min-width: 640px) {
     .footer-grid {
-      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr) minmax(0, 0.8fr);
-      padding-top: 3.5rem;
-      padding-bottom: 3.5rem;
+      gap: 2.25rem 2rem;
+      padding-top: 2.75rem;
+      padding-bottom: 2.75rem;
+    }
+
+    .footer-brand,
+    .footer-contact {
+      grid-column: auto;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .footer-grid {
+      grid-template-columns: minmax(0, 1.2fr) minmax(18rem, 1.15fr) minmax(0, 0.9fr) minmax(0, 0.65fr);
+      gap: 2rem;
+      padding-top: 3.25rem;
+      padding-bottom: 3.25rem;
     }
   }
 </style>
