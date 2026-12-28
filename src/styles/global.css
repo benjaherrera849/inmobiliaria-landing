@@ -1,0 +1,813 @@
+:root {
+  /* Naranja sincronizado con el logo oficial (#EE7614) + variante accesible para texto blanco (WCAG AA >= 4,5:1) */
+  --color-brand: #ee7614;
+  --color-primary: #b85205;
+  --color-primary-dark: #944104;
+  --color-primary-foreground: #ffffff;
+
+  /* Botón carbón reservado para los CTAs de tasación, en armonía con la paleta cálida y neutra */
+  --color-contrast: #1f2328;
+  --color-contrast-foreground: #ffffff;
+
+  /* Base crema marfil elegante: luminosa y cálida, distinguible del blanco sin oscurecer */
+  --color-background: #faf6ee;
+  --color-surface: #f3ede2;
+  /* Fondo ultra sutil y neutro para recuadros, campos y chips dentro de cards blancas */
+  --color-surface-soft: #f9f9f8;
+  --color-card: #ffffff;
+  --color-foreground: #1f2328;
+  --color-muted-foreground: #595e66;
+
+  --color-accent: #fef8f2;
+  --color-accent-foreground: #964204;
+  --color-secondary: #f5f4f1;
+
+  /* Verde reservado exclusivamente para acciones de WhatsApp */
+  --color-whatsapp: #15803d;
+  --color-whatsapp-dark: #166534;
+  --color-whatsapp-foreground: #ffffff;
+
+  --color-destructive: #c93b2b;
+  /* Superficies interactivas unificadas para hover y estado seleccionado */
+  --color-hover: #f9f7f3;
+  --color-selected: #f6f2eb;
+  --color-glass: rgba(255, 255, 255, 0.95);
+  --color-border: #e8e0d2;
+  --color-border-brand: rgba(238, 118, 20, 0.42);
+  --color-border-whatsapp: rgba(21, 128, 61, 0.4);
+  --color-input: #dfd6c6;
+  --color-ring: #ee7614;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-pill: 9999px;
+
+  --shadow-xs: 0 1px 2px rgba(31, 25, 18, 0.04);
+  --shadow-card: 0 1px 2px rgba(31, 25, 18, 0.03), 0 6px 18px -10px rgba(31, 25, 18, 0.07);
+  --shadow-float: 0 18px 38px -18px rgba(24, 18, 12, 0.28);
+  --shadow-hover-brand: 0 0 14px 0 rgba(238, 118, 20, 0.14);
+  --shadow-active-brand:
+    0 0 0 1px rgba(238, 118, 20, 0.14),
+    0 0 16px 1px rgba(238, 118, 20, 0.24);
+  --shadow-hover-contrast:
+    0 0 0 1px rgba(255, 255, 255, 0.35),
+    0 0 14px 1px rgba(255, 255, 255, 0.25);
+  --shadow-hover-whatsapp: 0 0 16px 1px rgba(21, 128, 61, 0.28);
+
+  --font-display: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-app: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  background-color: var(--color-background);
+}
+
+body {
+  min-width: 320px;
+  margin: 0;
+  overflow-x: clip;
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-app);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+::selection {
+  background: rgba(238, 118, 20, 0.2);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 2px;
+}
+
+/* Contenedor principal centrado (máx. 1152px) con padding lateral responsive */
+.container {
+  width: 100%;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+@media (min-width: 640px) {
+  .container {
+    padding: 0 1.5rem;
+  }
+}
+
+/* Etiqueta corta de categoría usada en tags de propiedades y vista previa del mapa */
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-accent);
+  color: var(--color-accent-foreground);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* Badge naranja de operación compartido entre TarjetaPropiedad y GaleriaPropiedad */
+.badge-op {
+  padding: 0.25rem 0.625rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-primary);
+  color: var(--color-primary-foreground);
+  font-size: 0.75rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-xs);
+}
+
+/* Cabecera de sección con título a la izquierda y acción secundaria alineada a la derecha desde tablet */
+.section-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* Título principal de cada bloque/sección, escalado mobile-first */
+.section-title {
+  margin-top: 0;
+  font-size: 1.3125rem;
+  font-weight: 700;
+  line-height: 1.22;
+  color: var(--color-foreground);
+}
+
+/* Bajada explicativa debajo de .section-title */
+.section-subtitle {
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--color-muted-foreground);
+}
+
+@media (min-width: 640px) {
+  .section-head {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  .section-title {
+    font-size: 1.9375rem;
+  }
+
+  .section-subtitle {
+    margin-top: 0.375rem;
+    font-size: 1rem;
+  }
+}
+
+/* Superficie blanca reutilizada en cards de propiedades, formularios, pasos y paneles */
+.card {
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-card);
+  box-shadow: var(--shadow-card);
+}
+
+/* Grilla responsive 1 -> 2 -> 3 columnas compartida entre destacadas, catálogo y similares */
+.cards-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 640px) {
+  .cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .cards-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Recuadro cuadrado con fondo acento suave para íconos en pasos y beneficios */
+.icon-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+  border-radius: var(--radius-md);
+  background-color: var(--color-accent);
+  color: var(--color-primary);
+}
+
+/* Fila horizontal con .icon-box a la izquierda y título + texto explicativo a la derecha */
+.icon-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.icon-item h3,
+.icon-item strong {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.icon-item p {
+  margin-top: 0.2rem;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--color-muted-foreground);
+}
+
+/* Lista ordenada y tarjetas de pasos compartidas entre ProcesoOperaciones y ProcesoTasacion */
+.steps-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  list-style: none;
+  margin: 1.5rem 0 0;
+  padding: 0;
+}
+
+.step-card {
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem;
+}
+
+.step-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.step-top span {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.step-card h3 {
+  margin-top: 0.875rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.step-card p {
+  margin-top: 0.375rem;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--color-muted-foreground);
+}
+
+@media (min-width: 640px) {
+  .steps-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Enlace superior "Volver..." usado en Ficha de propiedad y Tasaciones (44px en móvil) */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-muted-foreground);
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+
+@media (min-width: 640px) {
+  .back-link {
+    min-height: 2.25rem;
+  }
+}
+
+.back-link:hover {
+  color: var(--color-foreground);
+}
+
+/* Flecha circular flotante para avanzar/retroceder fotos en TarjetaPropiedad y GaleriaPropiedad */
+.carousel-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background-color: rgba(255, 255, 255, 0.95);
+  color: var(--color-foreground);
+  box-shadow: var(--shadow-xs);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    opacity 150ms ease;
+}
+
+.carousel-arrow:hover {
+  background-color: var(--color-card);
+}
+
+.carousel-arrow.is-prev {
+  left: 0.625rem;
+}
+
+.carousel-arrow.is-next {
+  right: 0.625rem;
+}
+
+/* Base de botones y links con aspecto de botón (altura >= 44px en móvil para toque cómodo) */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    border-color 200ms ease,
+    color 180ms ease,
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 150ms ease;
+}
+
+/* Variante compacta para acciones dentro de tarjetas y cabeceras */
+.btn-sm {
+  min-height: 2.5rem;
+  padding: 0 0.875rem;
+  font-size: 0.8125rem;
+}
+
+/* Variante destacada para CTAs principales (Buscar, WhatsApp, Tasación) */
+.btn-lg {
+  min-height: 3rem;
+  padding: 0 1.5rem;
+  font-size: 0.9375rem;
+}
+
+@media (min-width: 640px) {
+  .btn {
+    min-height: 2.5rem;
+  }
+
+  .btn-lg {
+    min-height: 2.75rem;
+    font-size: 0.875rem;
+  }
+}
+
+/* Botón principal naranja sincronizado con el logo */
+.btn-primary {
+  background-color: var(--color-primary);
+  color: var(--color-primary-foreground);
+  box-shadow: var(--shadow-xs);
+}
+
+.btn-primary:hover {
+  background-color: var(--color-primary-dark);
+}
+
+/* Botón carbón reservado exclusivamente para los CTAs de tasación */
+.btn-accent {
+  background-color: var(--color-contrast);
+  color: var(--color-contrast-foreground);
+  box-shadow: var(--shadow-xs);
+}
+
+.btn-accent:hover {
+  border-color: var(--color-contrast-foreground);
+  box-shadow: var(--shadow-hover-contrast);
+}
+
+/* Botón secundario con borde sutil */
+.btn-outline {
+  background-color: var(--color-card);
+  border-color: var(--color-border);
+  color: var(--color-foreground);
+  box-shadow: var(--shadow-xs);
+}
+
+.btn-outline:hover {
+  background-color: var(--color-hover);
+  box-shadow: var(--shadow-hover-brand);
+}
+
+/* Botón verde sólido reservado para la acción principal de WhatsApp */
+.btn-whatsapp {
+  background-color: var(--color-whatsapp);
+  color: var(--color-whatsapp-foreground);
+  box-shadow: var(--shadow-xs);
+}
+
+.btn-whatsapp:hover {
+  box-shadow: var(--shadow-hover-whatsapp);
+}
+
+/* Hace que el botón ocupe el 100% del ancho disponible */
+.btn-full {
+  width: 100%;
+}
+
+/* Modificador opcional de arrastre magnético (las variables --mx/--my las actualiza hover-magnetico.ts) */
+.advanced-hover {
+  transform: translate3d(var(--mx, 0px), var(--my, 0px), 0);
+}
+
+.advanced-hover > span,
+.advanced-hover > svg {
+  pointer-events: none;
+}
+
+.advanced-hover:active {
+  transform: translate3d(var(--mx, 0px), var(--my, 0px), 0) scale(0.98);
+  box-shadow: var(--shadow-xs);
+}
+
+/* Transformación a ícono centrado (el contenido se encoge en el lugar y lo reemplaza el ícono) */
+.icon-hover {
+  position: relative;
+  overflow: hidden;
+}
+
+.icon-hover-default {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transform: scale(1);
+  transition:
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 340ms ease;
+}
+
+.icon-hover-badge {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.55);
+  transition:
+    transform 440ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 360ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .icon-hover:not(:disabled):hover .icon-hover-default {
+    opacity: 0;
+    transform: scale(0.72);
+  }
+
+  .icon-hover:not(:disabled):hover .icon-hover-badge {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+/* Base visual de selectores segmentados en cápsula (Mapa, ProcesoOperaciones, FormularioTasacion) */
+.segmented-tabs {
+  display: inline-flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: var(--radius-md);
+}
+
+.segmented-tabs > button {
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-muted-foreground);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.segmented-tabs > button:hover {
+  color: var(--color-foreground);
+}
+
+.segmented-tabs > button.is-active {
+  background-color: var(--color-primary);
+  color: var(--color-primary-foreground);
+  box-shadow: var(--shadow-xs);
+}
+
+/* Indicador deslizante compartido para selectores segmentados (Alquilar/Comprar, Todas/Alquiler/Venta, etc.) */
+[data-sliding-tabs] {
+  position: relative;
+  isolation: isolate;
+}
+
+[data-sliding-tabs] > button {
+  position: relative;
+  z-index: 1;
+}
+
+[data-sliding-tabs].has-sliding-indicator[data-sliding-tabs='pill'] > button.is-active {
+  background-color: transparent;
+  box-shadow: none;
+}
+
+[data-sliding-tabs] > .sliding-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  pointer-events: none;
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-sliding-tabs] > .sliding-indicator.is-pill {
+  border-radius: var(--radius-sm);
+  background-color: var(--color-primary);
+  box-shadow: var(--shadow-xs);
+}
+
+[data-sliding-tabs] > .sliding-indicator.is-underline {
+  top: auto;
+  bottom: 0;
+  height: 2.5px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-brand);
+}
+
+[data-sliding-tabs] > .sliding-indicator.is-instant {
+  transition: none;
+}
+
+/* Etiqueta superior de campos compartida entre BuscadorPropiedades y FormularioTasacion */
+.field-label {
+  display: block;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+}
+
+/* Campos de formulario unificados (16px en móvil para evitar el zoom automático de iOS) */
+.field-input,
+.field-select {
+  width: 100%;
+  height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--color-input);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-soft);
+  color: var(--color-foreground);
+  font-size: 1rem;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Reemplaza la flecha nativa desalineada por un chevron centrado a 0.75rem del borde derecho */
+.field-select {
+  appearance: none;
+  padding-right: 2.25rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23595e66' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 0.875rem 0.875rem;
+  cursor: pointer;
+}
+
+.field-input::placeholder {
+  color: var(--color-muted-foreground);
+}
+
+/* Mismo hover sutil de .btn-outline para todos los campos y selectores */
+.field-input:hover:not(:focus):not(:disabled):not([aria-invalid='true']),
+.field-select:hover:not(:focus):not(:disabled):not([aria-invalid='true']) {
+  background-color: var(--color-hover);
+  box-shadow: var(--shadow-hover-brand);
+}
+
+.field-input:focus,
+.field-select:focus {
+  outline: none;
+  border-color: var(--color-brand);
+  box-shadow: 0 0 0 3px rgba(238, 118, 20, 0.2);
+}
+
+.field-input[aria-invalid='true'],
+.field-select[aria-invalid='true'] {
+  border-color: var(--color-destructive);
+}
+
+.field-input[aria-invalid='true']:focus,
+.field-select[aria-invalid='true']:focus {
+  box-shadow: 0 0 0 3px rgba(201, 59, 43, 0.2);
+}
+
+@media (min-width: 640px) {
+  .field-input,
+  .field-select {
+    height: 2.5rem;
+    font-size: 0.875rem;
+  }
+}
+
+/* Utilidades mínimas reutilizadas en múltiples componentes para no repetirlas por archivo */
+.text-primary {
+  color: var(--color-primary);
+}
+
+/* Corta texto largo en una sola línea con puntos suspensivos (...) */
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Recorta títulos largos a un máximo de 2 líneas limpias (TarjetaPropiedad y PreviewMapa) */
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Mantiene los dígitos con ancho fijo para alinear precios, m² y contadores */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Oculta la barra visual de scroll en carruseles y tiras horizontales sin bloquear el desplazamiento */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Oculta elementos dinámicos controlados por JS (menú móvil, filtros, estados vacíos) */
+.is-hidden {
+  display: none !important;
+}
+
+/* Pines de precio y controles que inyecta Leaflet directamente en el DOM (deben ser globales) */
+.map-pin-wrapper {
+  background: transparent;
+  border: 0;
+}
+
+.map-pin-wrapper:hover {
+  z-index: 900 !important;
+}
+
+.map-price-pin {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
+  background: var(--color-card);
+  color: var(--color-foreground);
+  padding: 0.28rem 0.65rem;
+  font-family: var(--font-app);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  box-shadow:
+    0 2px 8px rgba(24, 20, 15, 0.16),
+    0 1px 2px rgba(24, 20, 15, 0.1);
+  cursor: pointer;
+  transition:
+    transform 150ms ease,
+    background-color 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease;
+}
+
+.map-price-pin:hover {
+  border-color: var(--color-brand);
+  background: var(--color-accent);
+  transform: translate(-50%, -50%) scale(1.05);
+}
+
+.map-price-pin.is-selected {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-primary-foreground);
+  transform: translate(-50%, -50%) scale(1.1);
+  box-shadow: 0 4px 14px rgba(24, 20, 15, 0.28);
+}
+
+.leaflet-container {
+  font-family: var(--font-app);
+  background: var(--color-surface);
+}
+
+/* Desaturación leve de tiles de OpenStreetMap para que destaquen los pines de precio */
+.city-map-tiles {
+  filter: saturate(0.8) contrast(0.97) brightness(1.02);
+}
+
+.leaflet-control-attribution {
+  background: rgba(255, 255, 255, 0.88) !important;
+  color: var(--color-muted-foreground) !important;
+  font-size: 10px !important;
+  padding: 1px 6px !important;
+  border-top-left-radius: 6px;
+}
+
+.leaflet-control-attribution a {
+  color: var(--color-muted-foreground) !important;
+}
+
+/* Unifica toda la adaptación de accesibilidad para usuarios que prefieren menos movimiento */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .advanced-hover,
+  .advanced-hover > span,
+  .advanced-hover > svg,
+  .icon-hover-default,
+  .icon-hover-badge {
+    transform: none !important;
+  }
+
+  .icon-hover:hover .icon-hover-default {
+    opacity: 1;
+  }
+
+  .icon-hover:hover .icon-hover-badge {
+    opacity: 0;
+  }
+}
