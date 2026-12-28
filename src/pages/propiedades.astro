@@ -1,0 +1,41 @@
+---
+import Layout from '../layouts/Layout.astro';
+import CatalogoPropiedades from '../components/propiedades/CatalogoPropiedades.astro';
+import ProcesoOperaciones from '../components/propiedades/ProcesoOperaciones.astro';
+import { guiasOperacion } from '../data/procesos';
+import {
+  BRAND_CONTACT,
+  OPCIONES_ORDEN_CATALOGO,
+  PROPIEDADES_POR_PAGINA,
+} from '../data/sitio';
+import {
+  fetchCatalogoPublico,
+  obtenerBarrios,
+  obtenerCiudades,
+  ordenarPriorizandoAlquiler,
+  serializarPropiedadesFiltrables,
+} from '../utils/catalogo';
+
+const propiedades = ordenarPriorizandoAlquiler(await fetchCatalogoPublico());
+const ciudades = obtenerCiudades(propiedades);
+const barrios = obtenerBarrios(propiedades);
+const filterableData = serializarPropiedadesFiltrables(propiedades);
+---
+
+<Layout
+  title={`Catálogo de propiedades en Olavarría | ${BRAND_CONTACT.fullName}`}
+  description="Explorá departamentos, casas, terrenos y locales en alquiler y venta en Olavarría, Buenos Aires. Filtrá por barrio, ambientes y características."
+  canonical="/propiedades"
+>
+  <CatalogoPropiedades
+    propiedades={propiedades}
+    ciudades={ciudades}
+    barrios={barrios}
+    filterableData={filterableData}
+    opcionesOrden={OPCIONES_ORDEN_CATALOGO}
+    ocultarBadgeCiudad={ciudades.length <= 1}
+    porPagina={PROPIEDADES_POR_PAGINA}
+  />
+
+  <ProcesoOperaciones guias={guiasOperacion} />
+</Layout>

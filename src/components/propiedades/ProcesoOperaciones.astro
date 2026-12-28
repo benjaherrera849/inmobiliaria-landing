@@ -1,0 +1,261 @@
+---
+import Icono from '../Icono.astro';
+import type { Operacion } from '../../types/propiedad';
+import type { GuiaOperacion } from '../../types/ui';
+
+interface Props {
+  guias: Record<Operacion, GuiaOperacion>;
+}
+
+const { guias } = Astro.props;
+const operaciones = ['Alquiler', 'Venta'] as const;
+---
+
+<section
+  id="proceso-operaciones"
+  aria-labelledby="proceso-heading-Alquiler"
+  class="process-section"
+  data-process-section
+>
+  <div class="container process-inner">
+    <div class="section-head">
+      <div class="process-copy">
+        {
+          operaciones.map((op) => (
+            <div class:list={[{ 'is-hidden': op !== 'Alquiler' }]} data-process-header={op}>
+              <h2 id={`proceso-heading-${op}`} class="section-title">
+                {guias[op].heading}
+              </h2>
+              <p class="section-subtitle">{guias[op].subtitle}</p>
+            </div>
+          ))
+        }
+      </div>
+
+      <div
+        role="tablist"
+        aria-label="Proceso según operación"
+        class="segmented-tabs process-tabs"
+        data-sliding-tabs="pill"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected="true"
+          class="is-active"
+          data-process-tab="Alquiler"
+        >
+          Para alquilar
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected="false"
+          tabindex="-1"
+          data-process-tab="Venta"
+        >
+          Para comprar
+        </button>
+      </div>
+    </div>
+
+    {
+      operaciones.map((op) => {
+        const guia = guias[op];
+        return (
+          <div class:list={[{ 'is-hidden': op !== 'Alquiler' }]} data-process-panel={op}>
+            <ol class="steps-grid process-steps">
+              {guia.steps.map((paso) => (
+                <li class="card step-card">
+                  <div class="step-top">
+                    <div class="icon-box">
+                      <Icono name={paso.icon} size={16} />
+                    </div>
+                    <span class="tabular-nums text-primary">{paso.numero}</span>
+                  </div>
+                  <h3>{paso.title}</h3>
+                  <p>{paso.description}</p>
+                </li>
+              ))}
+            </ol>
+
+            <div class="card support-bar">
+              <div class="support-grid">
+                {guia.highlights.map((item) => (
+                  <div class="icon-item">
+                    <div class="icon-box">
+                      <Icono name={item.icon} size={16} />
+                    </div>
+                    <div>
+                      <strong>{item.title}</strong>
+                      <p>{item.description}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <a href="/tasaciones" class="btn btn-outline owner-cta advanced-hover">
+                <span>Soy propietario</span>
+                <Icono name="arrow-right" size={16} />
+              </a>
+            </div>
+          </div>
+        );
+      })
+    }
+  </div>
+</section>
+
+<script>
+  // Cambia entre las guías "Para alquilar" y "Para comprar", soporta flechas de teclado
+  // y actualiza aria-labelledby para que siempre apunte al encabezado visible.
+  const section = document.querySelector<HTMLElement>('[data-process-section]');
+  if (section) {
+    const tabs = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-process-tab]'));
+    const headers = section.querySelectorAll<HTMLElement>('[data-process-header]');
+    const panels = section.querySelectorAll<HTMLElement>('[data-process-panel]');
+
+    function selectTab(op: 'Alquiler' | 'Venta') {
+      tabs.forEach((btn) => {
+        const active = btn.dataset.processTab === op;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-selected', String(active));
+        btn.tabIndex = active ? 0 : -1;
+      });
+      headers.forEach((el) => el.classList.toggle('is-hidden', el.dataset.processHeader !== op));
+      panels.forEach((el) => el.classList.toggle('is-hidden', el.dataset.processPanel !== op));
+      section?.setAttribute('aria-labelledby', `proceso-heading-${op}`);
+    }
+
+    tabs.forEach((btn, idx) => {
+      btn.addEventListener('click', () => {
+        selectTab(btn.dataset.processTab === 'Venta' ? 'Venta' : 'Alquiler');
+      });
+
+      btn.addEventListener('keydown', (event) => {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        const siguiente = tabs[(idx + 1) % tabs.length];
+        if (!siguiente) return;
+        siguiente.focus();
+        selectTab(siguiente.dataset.processTab === 'Venta' ? 'Venta' : 'Alquiler');
+      });
+    });
+
+    window.addEventListener('process:sync-tab', (event) => {
+      const op = (event as CustomEvent<string>).detail;
+      if (op === 'Alquiler' || op === 'Venta') selectTab(op);
+    });
+  }
+</script>
+
+<style>
+  /* Banda inferior en tono superficie que separa la guía del catálogo de propiedades */
+  .process-section {
+    margin-top: 3.5rem;
+    border-top: 1px solid var(--color-border);
+    background-color: var(--color-surface);
+  }
+
+  /* Padding vertical de la sección */
+  .process-inner {
+    padding-top: 3rem;
+    padding-bottom: 3rem;
+  }
+
+  .process-copy {
+    max-width: 42rem;
+  }
+
+  /* Extiende .segmented-tabs global a 2 columnas con fondo blanco para las pestañas de operación */
+  .process-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    width: 100%;
+    border: 1px solid var(--color-border);
+    background-color: var(--color-card);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .process-tabs :global(button) {
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    font-size: 0.8125rem;
+  }
+
+  /* Separa los pasos respecto a la cabecera */
+  .process-steps {
+    margin-top: 1.75rem;
+  }
+
+  /* Bloque inferior con 2 puntos de respaldo y enlace hacia /tasaciones */
+  .support-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    padding: 1.25rem;
+    box-shadow: var(--shadow-xs);
+  }
+
+  .support-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .owner-cta {
+    width: 100%;
+  }
+
+  @media (min-width: 640px) {
+    .process-inner {
+      padding-top: 4rem;
+      padding-bottom: 4rem;
+    }
+
+    .process-tabs {
+      width: auto;
+      min-width: 16.5rem;
+    }
+
+    .process-tabs :global(button) {
+      min-height: 2.5rem;
+      font-size: 0.875rem;
+    }
+
+    .support-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .process-steps :global(h3) {
+      min-height: 2.6rem;
+    }
+
+    .owner-cta {
+      width: auto;
+      align-self: flex-start;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .process-steps {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .support-bar {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .support-grid {
+      flex: 1;
+    }
+
+    .owner-cta {
+      align-self: center;
+      flex-shrink: 0;
+    }
+  }
+</style>
