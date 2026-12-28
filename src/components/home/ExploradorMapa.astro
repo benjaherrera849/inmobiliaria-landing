@@ -1,0 +1,638 @@
+---
+import { getImage } from 'astro:assets';
+import Icono from '../Icono.astro';
+import PreviewMapa from './PreviewMapa.astro';
+import type { Propiedad, PropiedadMapa } from '../../types/propiedad';
+import { ordenarPriorizandoAlquiler, resolveCoords } from '../../utils/catalogo';
+import { formatCurrencyARS, formatShortPinLabel } from '../../utils/formato';
+
+interface Props {
+  propiedades: Propiedad[];
+}
+
+const { propiedades } = Astro.props;
+const ordenadas = ordenarPriorizandoAlquiler(propiedades).slice(0, 12);
+
+const pinnedItems: PropiedadMapa[] = await Promise.all(
+  ordenadas.map(async (p, idx) => {
+    const point = resolveCoords(p, idx);
+    const thumbSrc =
+      typeof p.imagen === 'string'
+        ? p.imagen
+        : (await getImage({ src: p.imagen, width: 240, format: 'webp' })).src;
+
+    return {
+      id: p.id,
+      titulo: p.titulo,
+      operacion: p.operacion,
+      tipo: p.tipo,
+      barrio: p.barrio,
+      zona: point.zona,
+      lat: point.lat,
+      lng: point.lng,
+      precioTexto: p.operacion === 'Alquiler' ? formatCurrencyARS(p.precioNumero) : p.precio,
+      esAlquiler: p.operacion === 'Alquiler',
+      pinLabel: formatShortPinLabel(p),
+      ariaLabel: `${p.tipo} en ${p.barrio} — ${p.precio}`,
+      metros: p.metros,
+      ambientes: p.ambientes,
+      imagen: thumbSrc,
+    };
+  }),
+);
+
+const zonas = ['Todas', ...Array.from(new Set(pinnedItems.map((item) => item.zona)))];
+const inicial = pinnedItems[0] ?? null;
+---
+
+{
+  inicial && (
+    <section
+      id="mapa-zonas"
+      aria-labelledby="mapa-zonas-heading"
+      class="map-section"
+      data-map-explorer
+    >
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 id="mapa-zonas-heading" class="section-title">
+              Ubicación y precios en el mapa de Olavarría
+            </h2>
+          </div>
+
+          <a href="/propiedades" class="btn btn-outline desktop-link advanced-hover">
+            <span>Ver todas en catálogo</span>
+            <Icono name="arrow-right" size={16} class="text-primary" />
+          </a>
+        </div>
+
+        {/* Vista Desktop (>= 768px): Filtro rápido de operación + Mapa interactivo real + panel lateral */}
+        <div class="desktop-toolbar">
+          <div
+            class="segmented-tabs op-filter-group"
+            role="group"
+            aria-label="Filtrar mapa por operación"
+            data-sliding-tabs="pill"
+          >
+            <button
+              type="button"
+              class="is-active"
+              data-map-op="Todas"
+              aria-pressed="true"
+            >
+              Todas
+            </button>
+            <button type="button" data-map-op="Alquiler" aria-pressed="false">
+              Alquiler
+            </button>
+            <button type="button" data-map-op="Venta" aria-pressed="false">
+              Venta
+            </button>
+          </div>
+        </div>
+
+        <div class="desktop-grid">
+          <div class="card map-frame">
+            <div class="map-canvas" data-desktop-map></div>
+
+            <div class="floating-zones no-scrollbar">
+              {zonas.map((zona) => (
+                <button
+                  type="button"
+                  class:list={['zone-pill', { 'is-active': zona === 'Todas' }]}
+                  data-zone-btn={zona}
+                >
+                  {zona}
+                </button>
+              ))}
+            </div>
+
+            <div class="map-controls">
+              <button type="button" data-map-zoom-in="desktop" aria-label="Acercar mapa">
+                <Icono name="plus" size={16} />
+              </button>
+              <button type="button" data-map-zoom-out="desktop" aria-label="Alejar mapa">
+                <Icono name="minus" size={16} />
+              </button>
+              <button
+                type="button"
+                class="text-primary"
+                data-map-recenter="desktop"
+                aria-label="Centrar mapa en Olavarría"
+                title="Centrar en Olavarría"
+              >
+                <Icono name="locate-fixed" size={16} />
+              </button>
+            </div>
+          </div>
+
+          <div class="sidebar-col">
+            <PreviewMapa item={inicial} variant="desktop" />
+
+            <div class="card list-card">
+              <p class="list-heading">
+                Propiedades ubicadas (<span data-visible-count>{pinnedItems.length}</span>)
+              </p>
+              <ul class="map-list" data-map-list>
+                {pinnedItems.map((item) => (
+                  <li
+                    data-list-item={item.id}
+                    data-item-zona={item.zona}
+                    data-item-op={item.operacion}
+                  >
+                    <button
+                      type="button"
+                      class:list={['list-btn', { 'is-active': item.id === inicial.id }]}
+                      data-select-pin={item.id}
+                    >
+                      <span class="list-left">
+                        <Icono name="map-pin" size={14} class="text-primary" />
+                        <span class="truncate">
+                          {item.barrio} · {item.ambientes > 0 ? `${item.ambientes} amb.` : item.tipo}
+                        </span>
+                      </span>
+                      <strong class="tabular-nums">{item.pinLabel}</strong>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        {/* Vista Mobile (< 768px): Mapa real no bloqueante (touch-action: pan-y) + botón para expandir */}
+        <div class="mobile-preview-wrap">
+          <div class="card mobile-preview-stage">
+            <div class="map-canvas is-static" data-mobile-preview-map></div>
+            <div class="mobile-preview-bar">
+              <span class="mobile-preview-count">
+                <Icono name="sparkles" size={14} class="text-primary" />
+                <span>{pinnedItems.length} propiedades en Olavarría</span>
+              </span>
+              <button type="button" class="btn btn-primary" data-open-mobile-map>
+                <Icono name="maximize" size={16} />
+                <span>Abrir mapa interactivo</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Overlay expandido móvil (z-index 60 sobre el header sticky) */}
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Mapa interactivo de propiedades en Olavarría"
+        class="mobile-modal is-hidden"
+        data-mobile-modal
+      >
+        <div class="modal-head">
+          <button type="button" class="btn btn-outline" data-close-mobile-map>
+            <Icono name="arrow-left" size={16} />
+            <span>Volver</span>
+          </button>
+          <div class="modal-head-copy">
+            <strong>Mapa de Olavarría</strong>
+            <small>Arrastrá, acercá o tocá un precio</small>
+          </div>
+        </div>
+
+        <div class="modal-op-bar">
+          <div
+            class="segmented-tabs op-filter-group"
+            role="group"
+            aria-label="Filtrar mapa por operación"
+            data-sliding-tabs="pill"
+          >
+            <button
+              type="button"
+              class="is-active"
+              data-map-op="Todas"
+              aria-pressed="true"
+            >
+              Todas
+            </button>
+            <button type="button" data-map-op="Alquiler" aria-pressed="false">
+              Alquiler
+            </button>
+            <button type="button" data-map-op="Venta" aria-pressed="false">
+              Venta
+            </button>
+          </div>
+        </div>
+
+        <div class="modal-zones no-scrollbar">
+          {zonas.map((zona) => (
+            <button
+              type="button"
+              class:list={['zone-pill', { 'is-active': zona === 'Todas' }]}
+              data-zone-btn={zona}
+            >
+              {zona}
+            </button>
+          ))}
+        </div>
+
+        <div class="modal-stage">
+          <div class="map-canvas" data-mobile-full-map></div>
+
+          <div class="map-controls">
+            <button type="button" data-map-zoom-in="mobile" aria-label="Acercar mapa">
+              <Icono name="plus" size={16} />
+            </button>
+            <button type="button" data-map-zoom-out="mobile" aria-label="Alejar mapa">
+              <Icono name="minus" size={16} />
+            </button>
+            <button
+              type="button"
+              class="text-primary"
+              data-map-recenter="mobile"
+              aria-label="Centrar mapa en Olavarría"
+            >
+              <Icono name="locate-fixed" size={16} />
+            </button>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <PreviewMapa item={inicial} variant="mobile" />
+        </div>
+      </div>
+
+      <script type="application/json" data-map-items set:html={JSON.stringify(pinnedItems)} />
+    </section>
+  )
+}
+
+<script>
+  import { iniciarExploradorMapa } from '../../utils/explorador-mapa';
+
+  iniciarExploradorMapa();
+</script>
+
+<style>
+  /* Espaciado inferior de la sección del mapa dentro del Home */
+  .map-section {
+    padding-bottom: 3rem;
+  }
+
+  /* Enlace al catálogo oculto en móvil para no saturar antes de la tarjeta del mapa */
+  .desktop-link {
+    display: none;
+  }
+
+  /* Barra superior desktop con filtro rápido Todas | Alquiler | Venta */
+  .desktop-toolbar {
+    display: none;
+  }
+
+  /* Extiende .segmented-tabs global con borde blanco y tamaño propio del filtro del mapa */
+  .op-filter-group {
+    border: 1px solid var(--color-border);
+    background-color: var(--color-card);
+  }
+
+  .op-filter-group :global(button) {
+    min-height: 2.25rem;
+    padding: 0 0.875rem;
+    font-size: 0.8125rem;
+  }
+
+  /* Layout desktop 2 columnas (mapa + panel lateral); oculto en móvil (< 768px) */
+  .desktop-grid {
+    display: none;
+  }
+
+  /* Marco que contiene el mapa Leaflet, las pastillas de zona flotantes y los botones de zoom */
+  .map-frame {
+    position: relative;
+    min-height: 27.5rem;
+    overflow: hidden;
+    background-color: var(--color-surface);
+    /* isolation: isolate encierra los z-index internos de Leaflet para que no tapen el header sticky */
+    isolation: isolate;
+  }
+
+  /* Posicionamiento absoluto para que Leaflet siempre mida el 100% del marco (aunque use min-height) */
+  .map-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+  }
+
+  /* Desactiva eventos táctiles en la vista previa móvil para que el dedo scrollee la página libremente */
+  .map-canvas.is-static {
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* Barra superior flotante en 1 sola fila con scroll horizontal para no tapar el mapa */
+  .floating-zones {
+    position: absolute;
+    inset: 0 0 auto 0;
+    z-index: 400;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0.375rem;
+    padding: 0.75rem;
+    overflow-x: auto;
+    pointer-events: auto;
+  }
+
+  /* Pastilla de filtro por barrio compartida entre desktop y el modal móvil */
+  .zone-pill {
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding: 0.35rem 0.75rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--color-border);
+    background-color: var(--color-glass);
+    color: var(--color-foreground);
+    font-size: 0.75rem;
+    font-weight: 500;
+    box-shadow: var(--shadow-xs);
+    cursor: pointer;
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease;
+  }
+
+  .zone-pill:hover {
+    background-color: var(--color-accent);
+  }
+
+  .zone-pill.is-active {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary);
+    color: var(--color-primary-foreground);
+  }
+
+  /* Columna flotante inferior derecha con botones propios de zoom (+ / -) y centrar */
+  .map-controls {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 1.75rem;
+    z-index: 400;
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+
+  .map-controls button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    background-color: var(--color-glass);
+    color: var(--color-foreground);
+    box-shadow: var(--shadow-card);
+    cursor: pointer;
+    transition: background-color 150ms ease;
+  }
+
+  .map-controls button:hover {
+    background-color: var(--color-accent);
+  }
+
+  /* Columna derecha desktop: apila la tarjeta de vista previa y la lista rápida */
+  .sidebar-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  /* Contenedor de la lista scrolleable de propiedades ubicadas */
+  .list-card {
+    padding: 1rem;
+    box-shadow: var(--shadow-xs);
+  }
+
+  /* Encabezado chico "Propiedades ubicadas (N)" */
+  .list-heading {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-muted-foreground);
+  }
+
+  /* Lista con alto máximo y scroll interno para que la columna iguale el alto del mapa */
+  .map-list {
+    list-style: none;
+    margin: 0.625rem 0 0;
+    padding: 0 0.25rem 0 0;
+    max-height: 11rem;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  /* Fila clicable de la lista que selecciona y centra el pin correspondiente */
+  .list-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--color-foreground);
+    font-size: 0.75rem;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 150ms ease;
+  }
+
+  .list-btn:hover {
+    background-color: var(--color-surface-soft);
+  }
+
+  .list-btn.is-active {
+    background-color: var(--color-accent);
+    color: var(--color-accent-foreground);
+    font-weight: 600;
+  }
+
+  .list-btn strong {
+    flex-shrink: 0;
+  }
+
+  /* Agrupa ícono de pin y nombre de barrio para permitir truncado sin empujar el precio */
+  .list-left {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-width: 0;
+  }
+
+  /* Contenedor móvil (< 768px) para la vista previa real no interactiva */
+  .mobile-preview-wrap {
+    margin-top: 1.25rem;
+  }
+
+  /* Recuadro de 240px con touch-action: pan-y para que la vista previa del mapa nunca trabe el scroll */
+  .mobile-preview-stage {
+    position: relative;
+    height: 15rem;
+    overflow: hidden;
+    touch-action: pan-y;
+    background-color: var(--color-surface);
+    isolation: isolate;
+  }
+
+  /* Degradado inferior sobre la preview móvil con contador y botón "Abrir mapa interactivo" */
+  .mobile-preview-bar {
+    position: absolute;
+    inset: auto 0 0 0;
+    z-index: 400;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 2.25rem 0.875rem 0.75rem;
+    background: linear-gradient(
+      to top,
+      rgba(250, 246, 238, 0.98) 0%,
+      rgba(250, 246, 238, 0.85) 62%,
+      transparent 100%
+    );
+  }
+
+  .mobile-preview-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  /* Modal a pantalla completa en móvil (z-index 60 por encima del header sticky z-index 50) */
+  .mobile-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--color-background);
+  }
+
+  /* Cabecera fija del modal con botón Volver siempre visible */
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.625rem 0.75rem;
+    border-bottom: 1px solid var(--color-border);
+    background-color: var(--color-card);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .modal-head-copy {
+    display: flex;
+    flex-direction: column;
+    text-align: right;
+    font-size: 0.875rem;
+  }
+
+  .modal-head-copy small {
+    font-size: 0.6875rem;
+    color: var(--color-muted-foreground);
+  }
+
+  /* Fila de filtro rápido por operación dentro del modal móvil */
+  .modal-op-bar {
+    padding: 0.5rem 0.75rem 0;
+    background-color: var(--color-card);
+  }
+
+  .modal-op-bar .op-filter-group {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .modal-op-bar .op-filter-group :global(button) {
+    min-height: 2.75rem;
+  }
+
+  /* Tira horizontal scrolleable de filtros por zona dentro del modal móvil (altura táctil 44px) */
+  .modal-zones {
+    display: flex;
+    gap: 0.375rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--color-border);
+    background-color: var(--color-card);
+  }
+
+  .modal-zones .zone-pill {
+    flex-shrink: 0;
+    min-height: 2.75rem;
+  }
+
+  /* Ocupa todo el espacio libre entre los filtros y la tarjeta inferior */
+  .modal-stage {
+    position: relative;
+    flex: 1;
+    overflow: hidden;
+    background-color: var(--color-surface);
+    isolation: isolate;
+  }
+
+  /* Pie del modal con safe-area-inset-bottom para respetar la barra de gestos de iOS/Android */
+  .modal-footer {
+    padding: 0.75rem 0.75rem calc(0.75rem + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--color-border);
+    background-color: var(--color-background);
+    box-shadow: var(--shadow-float);
+  }
+
+  @media (min-width: 640px) {
+    .map-section {
+      padding-bottom: 4rem;
+    }
+
+    .desktop-link {
+      display: inline-flex;
+      flex-shrink: 0;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .desktop-toolbar {
+      display: flex;
+      margin-top: 1.5rem;
+    }
+
+    .desktop-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: 1.25rem;
+      margin-top: 0.875rem;
+      align-items: stretch;
+    }
+
+    .map-controls button {
+      width: 2.5rem;
+      height: 2.5rem;
+    }
+
+    .mobile-preview-wrap,
+    .mobile-modal {
+      display: none !important;
+    }
+  }
+</style>

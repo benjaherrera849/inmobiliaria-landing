@@ -1,0 +1,87 @@
+---
+import Icono from '../Icono.astro';
+import TarjetaPropiedad from '../TarjetaPropiedad.astro';
+import type { Propiedad } from '../../types/propiedad';
+
+interface Props {
+  propiedades: Propiedad[];
+  hideCityBadge?: boolean;
+}
+
+const { propiedades, hideCityBadge = false } = Astro.props;
+---
+
+<section id="propiedades" class="featured-section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2 class="section-title">Propiedades destacadas en Olavarría</h2>
+      </div>
+
+      <a href="/propiedades" class="btn btn-outline desktop-cta advanced-hover">
+        <span>Ver todo el catálogo</span>
+        <Icono name="arrow-right" size={16} class="text-primary" />
+      </a>
+    </div>
+
+    <div class="cards-grid featured-grid">
+      {
+        propiedades.map((propiedad, idx) => (
+          <TarjetaPropiedad
+            propiedad={propiedad}
+            priority={idx < 3}
+            hideCityBadge={hideCityBadge}
+          />
+        ))
+      }
+    </div>
+
+    <div class="mobile-cta-wrap">
+      <a href="/propiedades" class="btn btn-outline btn-lg btn-full">
+        <span>Ver todo el catálogo</span>
+        <Icono name="arrow-right" size={16} class="text-primary" />
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Espaciado vertical de la sección de destacadas */
+  .featured-section {
+    padding: 2.5rem 0;
+  }
+
+  /* Enlace superior oculto en móvil (se reemplaza por el botón ancho completo al pie) */
+  .desktop-cta {
+    display: none;
+  }
+
+  /* Separación entre cabecera y .cards-grid */
+  .featured-grid {
+    margin-top: 1.5rem;
+  }
+
+  /* Botón "Ver todo el catálogo" visible solo al final de las tarjetas en móvil */
+  .mobile-cta-wrap {
+    margin-top: 1.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .featured-section {
+      padding: 4rem 0;
+    }
+
+    .desktop-cta {
+      display: inline-flex;
+      flex-shrink: 0;
+    }
+
+    .featured-grid {
+      margin-top: 2rem;
+    }
+
+    .mobile-cta-wrap {
+      display: none;
+    }
+  }
+</style>

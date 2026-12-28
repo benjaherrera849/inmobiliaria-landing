@@ -1,0 +1,37 @@
+---
+import { getImage } from 'astro:assets';
+import ogPropImg from '../assets/p8-casa-el-cerrito.jpg';
+import Layout from '../layouts/Layout.astro';
+import HeroBuscador from '../components/home/HeroBuscador.astro';
+import PropiedadesDestacadas from '../components/home/PropiedadesDestacadas.astro';
+import ExploradorMapa from '../components/home/ExploradorMapa.astro';
+import PuenteTasaciones from '../components/home/PuenteTasaciones.astro';
+import { beneficiosPuenteHome } from '../data/procesos';
+import { BRAND_CONTACT } from '../data/sitio';
+import {
+  fetchCatalogoPublico,
+  obtenerBarrios,
+  obtenerCiudades,
+  ordenarPriorizandoAlquiler,
+  serializarPropiedadesFiltrables,
+} from '../utils/catalogo';
+
+const propiedades = await fetchCatalogoPublico();
+const ciudades = obtenerCiudades(propiedades);
+const barrios = obtenerBarrios(propiedades);
+const propiedadesFiltrables = serializarPropiedadesFiltrables(propiedades);
+const destacadas = ordenarPriorizandoAlquiler(propiedades.filter((p) => p.destacada)).slice(0, 6);
+const ogHero = await getImage({ src: ogPropImg, width: 1200, format: 'webp' });
+---
+
+<Layout
+  title={`${BRAND_CONTACT.fullName} | Alquileres y propiedades en Olavarría`}
+  description="Casas, departamentos, terrenos y locales en alquiler y venta en Olavarría, Buenos Aires. Contacto directo por WhatsApp y tasaciones sin cargo."
+  canonical="/"
+  ogImage={ogHero.src}
+>
+  <HeroBuscador cities={ciudades} barrios={barrios} propiedades={propiedadesFiltrables} />
+  <PropiedadesDestacadas propiedades={destacadas} hideCityBadge={ciudades.length <= 1} />
+  <ExploradorMapa propiedades={propiedades} />
+  <PuenteTasaciones beneficios={beneficiosPuenteHome} />
+</Layout>

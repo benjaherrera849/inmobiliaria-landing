@@ -1,0 +1,139 @@
+---
+import Icono from '../Icono.astro';
+import type { BeneficioItem } from '../../types/ui';
+
+interface Props {
+  beneficios: BeneficioItem[];
+}
+
+const { beneficios } = Astro.props;
+---
+
+<section class="bridge-section">
+  <div class="container">
+    <div class="card bridge-card">
+      <div class="bridge-top">
+        <div class="bridge-copy">
+          <h2 class="section-title">¿Querés alquilar o tasar tu propiedad?</h2>
+          <p class="section-subtitle">
+            Te damos un valor real según tu barrio y te acompañamos en todo el proceso.
+          </p>
+        </div>
+
+        <div class="bridge-actions">
+          <a href="/tasaciones#solicitar" class="btn btn-accent btn-lg advanced-hover">
+            <span>Solicitar tasación gratuita</span>
+            <Icono name="arrow-right" size={16} />
+          </a>
+          <a href="/tasaciones#proceso" class="btn btn-outline btn-lg advanced-hover">
+            Cómo tasamos
+          </a>
+        </div>
+      </div>
+
+      <div class="bridge-highlights">
+        {
+          beneficios.map((item) => (
+            <div class="icon-item">
+              <div class="icon-box">
+                <Icono name={item.icon} size={16} />
+              </div>
+              <div>
+                <h3>{item.title}</h3>
+                <p>{item.description}</p>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Banda inferior del Home que separa visualmente el puente para propietarios */
+  .bridge-section {
+    border-top: 1px solid var(--color-border);
+    background-color: var(--color-surface);
+    padding: 3rem 0;
+  }
+
+  /* Extiende .card con relleno amplio */
+  .bridge-card {
+    padding: 1.25rem;
+  }
+
+  /* Cabecera interna: texto a la izquierda y botones CTA a la derecha en desktop */
+  .bridge-top {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .bridge-copy {
+    max-width: 36rem;
+  }
+
+  /* Sin kicker encima, quitamos el margen superior heredado de .section-title y damos aire al subtítulo */
+  .bridge-copy .section-title {
+    margin-top: 0;
+  }
+
+  .bridge-copy .section-subtitle {
+    margin-top: 0.625rem;
+  }
+
+  /* En móvil los botones van uno debajo del otro a ancho completo; en tablet se alinean en fila */
+  .bridge-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+
+  /* Tira inferior con los 3 beneficios clave para propietarios (cada fila usa .icon-item de global.css) */
+  .bridge-highlights {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.875rem;
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  @media (min-width: 640px) {
+    .bridge-section {
+      padding: 4rem 0;
+    }
+
+    .bridge-card {
+      padding: 2rem;
+    }
+
+    .bridge-actions {
+      flex-direction: row;
+    }
+
+    .bridge-highlights {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+      margin-top: 2rem;
+      padding-top: 1.75rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .bridge-card {
+      padding: 2.5rem;
+    }
+
+    .bridge-top {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .bridge-actions {
+      flex-shrink: 0;
+    }
+  }
+</style>
