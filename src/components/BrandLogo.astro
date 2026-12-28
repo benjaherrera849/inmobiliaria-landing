@@ -1,0 +1,138 @@
+---
+interface Props {
+  brandName: string;
+  city?: string;
+  showTagline?: boolean;
+}
+
+const { brandName, city, showTagline = false } = Astro.props;
+// 7 filas de ventanas idénticas al PNG original (y=34.5..54) en las 3 torres del emblema LH.
+const filasVentanas = [34.5, 37.8, 41.1, 44.4, 47.7, 51, 54.3];
+---
+
+<span class:list={['brand-logo', { 'has-tagline': showTagline }]}>
+  {/* Vectorización fiel al PNG oficial (265x76 en 10,8 -> 274,83): colores #d58500 y #8a8a8a */}
+  <svg
+    class="brand-svg"
+    width="265"
+    height="76"
+    viewBox="10 8 265 76"
+    role="img"
+    aria-label={brandName}
+    focusable="false"
+  >
+    {/* Doble arco concéntrico alrededor del emblema (centro 47.5, 45.5) */}
+    <g fill="none" stroke="#d58500" stroke-linecap="butt">
+      <path d="M 11.4 43.6 A 36.2 36.2 0 0 1 77.2 24.7" stroke-width="2.5" />
+      <path d="M 15.6 43.8 A 32 32 0 0 1 73.7 27.1" stroke-width="1.15" />
+      <path d="M 83.1 51.8 A 36.2 36.2 0 0 1 17.8 66.3" stroke-width="2.5" />
+      <path d="M 79 51.1 A 32 32 0 0 1 21.3 63.9" stroke-width="1.15" />
+    </g>
+
+    {/* Edificios formando el monograma LH con sus pendientes y separación exactas */}
+    <g fill="#8a8a8a">
+      <path d="M 32 33 L 39 27 L 39 64 L 51 64 L 51 70.5 L 32 70.5 Z" />
+      <path
+        d="M 44 22 L 51 16 L 51 45 L 57 45 L 57 27 L 64 33 L 64 70.5 L 57 70.5 L 57 51.5 L 51 51.5 L 51 59.5 L 44 59.5 Z"
+      />
+    </g>
+
+    {/* Grilla de ventanas blancas (2 columnas x 7 filas en cada torre) */}
+    <g fill="#ffffff">
+      {
+        filasVentanas.map((y) => (
+          <>
+            <rect x="33.1" y={y} width="1.95" height="1.85" />
+            <rect x="35.95" y={y} width="1.95" height="1.85" />
+            <rect x="45.1" y={y} width="1.95" height="1.85" />
+            <rect x="47.95" y={y} width="1.95" height="1.85" />
+            <rect x="58.1" y={y} width="1.95" height="1.85" />
+            <rect x="60.95" y={y} width="1.95" height="1.85" />
+          </>
+        ))
+      }
+    </g>
+
+    {/* Wordmark en Bebas Neue ajustado a las cajas exactas del PNG (104..169, 179..274 y 104..274) */}
+    <text
+      x="104"
+      y="53"
+      font-family="'Bebas Neue', 'Arial Narrow', sans-serif"
+      font-size="38.5"
+      fill="#8a8a8a"
+      textLength="66"
+      lengthAdjust="spacing"
+    >
+      LUCAS
+    </text>
+    <text
+      x="179"
+      y="53"
+      font-family="'Bebas Neue', 'Arial Narrow', sans-serif"
+      font-size="38.5"
+      fill="#d58500"
+      textLength="95"
+      lengthAdjust="spacing"
+    >
+      HERRERA
+    </text>
+    <text
+      x="104"
+      y="67"
+      font-family="'Bebas Neue', 'Arial Narrow', sans-serif"
+      font-size="12.4"
+      fill="#8a8a8a"
+      textLength="170"
+      lengthAdjust="spacing"
+    >
+      NEGOCIOS INMOBILIARIOS
+    </text>
+  </svg>
+
+  {showTagline && city && <small class="brand-city">{city}</small>}
+</span>
+
+<style>
+  /* Contenedor principal del logo vectorial (horizontal en Header, con ciudad debajo en el Footer) */
+  .brand-logo {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+  }
+
+  /* Altura y ancho explícitos (aspect-ratio 265:76) para que nunca colapse dentro de flexbox */
+  .brand-svg {
+    display: block;
+    height: 2.35rem;
+    width: calc(2.35rem * 265 / 76);
+    max-width: 100%;
+    flex-shrink: 0;
+  }
+
+  /* Más presencia en el Footer, alineado exacto al borde izquierdo del texto inferior */
+  .brand-logo.has-tagline .brand-svg {
+    height: 3.1rem;
+    width: calc(3.1rem * 265 / 76);
+  }
+
+  /* Ubicación geográfica opcional al pie del logo en el Footer */
+  .brand-city {
+    margin-top: 0.875rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--color-muted-foreground);
+  }
+
+  @media (min-width: 640px) {
+    .brand-svg {
+      height: 2.625rem;
+      width: calc(2.625rem * 265 / 76);
+    }
+
+    .brand-logo.has-tagline .brand-svg {
+      height: 3.5rem;
+      width: calc(3.5rem * 265 / 76);
+    }
+  }
+</style>

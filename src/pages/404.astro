@@ -1,0 +1,17 @@
+---
+import Layout from '../layouts/Layout.astro';
+import EstadoNoEncontrado from '../components/EstadoNoEncontrado.astro';
+import { BRAND_CONTACT } from '../data/sitio';
+---
+
+<Layout
+  title={`Página no encontrada | ${BRAND_CONTACT.fullName}`}
+  description="La dirección que buscás no está disponible o fue modificada."
+  noIndex
+>
+  <EstadoNoEncontrado
+    codigo="404"
+    titulo="Esta página no existe"
+    descripcion="La dirección que buscás no está disponible o fue modificada. Volvé al inicio para explorar nuestras propiedades en Olavarría."
+  />
+</Layout>

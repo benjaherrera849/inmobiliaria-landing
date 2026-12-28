@@ -1,0 +1,152 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Toast from '../components/Toast.astro';
+import WhatsAppFlotante from '../components/WhatsAppFlotante.astro';
+import { BRAND_CONTACT, navLinks } from '../data/sitio';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogType?: 'website' | 'article';
+  ogImage?: string;
+  canonical?: string;
+  noIndex?: boolean;
+  hideFloatingWhatsApp?: boolean;
+  hideFloatingWhatsAppOnMobile?: boolean;
+  hasMobileStickyBar?: boolean;
+  jsonLd?: Record<string, unknown>;
+}
+
+const {
+  title = `${BRAND_CONTACT.fullName} | Alquileres y propiedades en Olavarría`,
+  description = 'Casas, departamentos, terrenos y locales en alquiler y venta en Olavarría, Buenos Aires. Atención cercana y consulta directa por WhatsApp.',
+  ogType = 'website',
+  ogImage,
+  canonical,
+  noIndex = false,
+  hideFloatingWhatsApp = false,
+  hideFloatingWhatsAppOnMobile = false,
+  hasMobileStickyBar = false,
+  jsonLd,
+} = Astro.props;
+
+const siteBase = Astro.site ?? new URL('https://lucasherrerainmobiliaria.com.ar');
+const canonicalUrl = canonical ? new URL(canonical, siteBase).toString() : undefined;
+const ogImageUrl = ogImage ? new URL(ogImage, siteBase).toString() : undefined;
+const gtmId = (import.meta.env.PUBLIC_GTM_ID as string | undefined)?.trim();
+
+// Datos estructurados locales (RealEstateAgent) para SEO en Google y buscadores locales.
+const defaultJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'RealEstateAgent',
+  name: BRAND_CONTACT.fullName,
+  url: siteBase.toString(),
+  telephone: BRAND_CONTACT.phoneDisplay,
+  email: BRAND_CONTACT.email,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'Lamadrid 2620',
+    addressLocality: 'Olavarría',
+    addressRegion: 'Buenos Aires',
+    addressCountry: 'AR',
+  },
+  areaServed: 'Olavarría, Buenos Aires',
+};
+---
+
+<!doctype html>
+<html lang="es" data-gtm-id={gtmId || undefined}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noIndex && <meta name="robots" content="noindex" />}
+    <meta property="og:site_name" content={BRAND_CONTACT.fullName} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={ogType} />
+    {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
+    {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
+    {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd ?? defaultJsonLd)} />
+  </head>
+  <body class:list={[{ 'has-mobile-sticky-bar': hasMobileStickyBar }]}>
+    <a href="#contenido-principal" class="skip-link">Saltar al contenido</a>
+    <Header brandName={BRAND_CONTACT.fullName} navLinks={navLinks} />
+    <main id="contenido-principal">
+      <slot />
+    </main>
+    <Footer contact={BRAND_CONTACT} />
+    <Toast />
+    {
+      !hideFloatingWhatsApp && (
+        <WhatsAppFlotante
+          brandName={BRAND_CONTACT.fullName}
+          hideOnMobile={hideFloatingWhatsAppOnMobile}
+        />
+      )
+    }
+
+    <script>
+      import { initHoverMagnetico } from '../utils/hover-magnetico';
+      import { initSelectoresDeslizables } from '../utils/selectores-deslizables';
+
+      initHoverMagnetico();
+      initSelectoresDeslizables();
+    </script>
+
+    {
+      gtmId && (
+        <script is:inline define:vars={{ gtmId }}>
+          window.dataLayer = window.dataLayer || [];
+          window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+          const s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(gtmId);
+          document.head.appendChild(s);
+        </script>
+      )
+    }
+  </body>
+</html>
+
+<style>
+  /* Enlace invisible hasta recibir foco con Tab para saltar directo al contenido principal (WCAG 2.4.1) */
+  .skip-link {
+    position: fixed;
+    top: -4rem;
+    left: 1rem;
+    z-index: 90;
+    padding: 0.625rem 1rem;
+    border-radius: var(--radius-md);
+    background-color: var(--color-primary);
+    color: var(--color-primary-foreground);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: var(--shadow-float);
+    transition: top 150ms ease;
+  }
+
+  .skip-link:focus {
+    top: 0.75rem;
+  }
+
+  /* Compensa la barra fija inferior de /propiedad/[id] para que nunca tape el Footer en < 1024px */
+  @media (max-width: 1023px) {
+    :global(body.has-mobile-sticky-bar) {
+      padding-bottom: calc(4.75rem + env(safe-area-inset-bottom));
+    }
+  }
+</style>

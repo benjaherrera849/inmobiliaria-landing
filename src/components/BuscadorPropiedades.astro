@@ -1,0 +1,642 @@
+---
+import Icono from './Icono.astro';
+import {
+  AMBIENTES_BUSCADOR,
+  DEFAULT_CITIES,
+  FILTROS_BUSCADOR,
+  MAX_SEARCH_PRICE,
+  TIPOS_BUSCADOR,
+} from '../data/sitio';
+import type { PropiedadFiltrable } from '../types/propiedad';
+
+interface Props {
+  mode: 'hero' | 'catalog';
+  cities?: string[];
+  barrios?: string[];
+  propiedades?: PropiedadFiltrable[];
+  class?: string;
+}
+
+const { mode, cities, barrios = [], propiedades = [], class: className } = Astro.props;
+const cityOptions = cities && cities.length > 0 ? cities : [...DEFAULT_CITIES];
+const multiCiudad = cityOptions.length > 1;
+const initialOperacion = mode === 'hero' ? 'Alquiler' : 'Todas';
+const moreFiltersId = `${mode}-more-filters`;
+---
+
+<form
+  class:list={['card search-form', `is-${mode}`, className]}
+  data-search-form
+  data-mode={mode}
+  data-max-price={MAX_SEARCH_PRICE}
+  novalidate
+>
+  <div class="search-head">
+    <div
+      role="tablist"
+      aria-label="Tipo de operación"
+      class="op-tabs"
+      data-sliding-tabs="underline"
+    >
+      {
+        mode === 'catalog' && (
+          <button
+            type="button"
+            role="tab"
+            data-op-tab="Todas"
+            aria-selected={initialOperacion === 'Todas' ? 'true' : 'false'}
+            class:list={['op-tab', { 'is-active': initialOperacion === 'Todas' }]}
+          >
+            Todas
+          </button>
+        )
+      }
+      <button
+        type="button"
+        role="tab"
+        data-op-tab="Alquiler"
+        aria-selected={initialOperacion === 'Alquiler' ? 'true' : 'false'}
+        tabindex={initialOperacion === 'Alquiler' ? undefined : '-1'}
+        class:list={['op-tab', { 'is-active': initialOperacion === 'Alquiler' }]}
+      >
+        Alquilar
+      </button>
+      <button
+        type="button"
+        role="tab"
+        data-op-tab="Venta"
+        aria-selected="false"
+        tabindex="-1"
+        class="op-tab"
+      >
+        Comprar
+      </button>
+    </div>
+  </div>
+
+  <div
+    class:list={[
+      'search-body',
+      { 'has-price': initialOperacion !== 'Todas', 'has-city': multiCiudad },
+    ]}
+    data-primary-grid
+  >
+    <div class="primary-fields">
+      {
+        multiCiudad && (
+          <div>
+            <label for={`${mode}-ciudad`} class="field-label">Ciudad</label>
+            <div class="input-wrap">
+              <span class="input-prefix" aria-hidden="true">
+                <Icono name="map-pin" size={16} />
+              </span>
+              <select id={`${mode}-ciudad`} name="q" data-field-city class="field-select has-icon">
+                <option value="">Todas las ciudades</option>
+                {cityOptions.map((city) => <option value={city}>{city}</option>)}
+              </select>
+            </div>
+          </div>
+        )
+      }
+
+      <div>
+        <label for={`${mode}-barrio`} class="field-label">Barrio</label>
+        <div class="input-wrap">
+          <span class="input-prefix" aria-hidden="true">
+            <Icono name="map-pin" size={16} />
+          </span>
+          <select
+            id={`${mode}-barrio`}
+            name="barrio"
+            data-field-barrio
+            class="field-select has-icon"
+          >
+            <option value="">Todos los barrios</option>
+            {barrios.map((barrio) => <option value={barrio}>{barrio}</option>)}
+          </select>
+        </div>
+      </div>
+
+      <div class:list={[{ 'is-hidden': initialOperacion === 'Todas' }]} data-price-field>
+        <label for={`${mode}-precio`} class="field-label" data-price-label>Precio máx. ($)</label>
+        <div class="input-wrap">
+          <span class="input-prefix price-currency" data-price-prefix>$</span>
+          <input
+            id={`${mode}-precio`}
+            name="precioMax"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            placeholder="Ej. 600.000"
+            data-field-price
+            class="field-input tabular-nums is-ars"
+          />
+        </div>
+        <p class="field-error is-hidden" data-price-error role="alert"></p>
+      </div>
+    </div>
+
+    <div class="more-wrap">
+      <button
+        type="button"
+        class="btn btn-outline more-filters-btn"
+        data-more-filters-toggle
+        aria-expanded="false"
+        aria-controls={moreFiltersId}
+      >
+        <Icono name="sliders" size={15} />
+        <span data-more-filters-label>Más filtros</span>
+        <span class="more-badge tabular-nums is-hidden" data-more-filters-count>0</span>
+      </button>
+    </div>
+
+    <div class="submit-wrap">
+      <button type="submit" class="btn btn-primary btn-lg submit-btn icon-hover" data-submit-btn>
+        <span class="icon-hover-default">
+          <Icono name="search" size={16} />
+          <span class="tabular-nums" data-submit-label>Ver propiedades</span>
+        </span>
+        <span class="icon-hover-badge" aria-hidden="true">
+          <Icono name="search" size={18} />
+        </span>
+      </button>
+    </div>
+
+    <div class="zero-hint is-hidden" data-zero-hint role="status">
+      <span>No hay propiedades con esa combinación. Probá quitar algún filtro o subir el presupuesto.</span>
+      <button type="button" class="zero-clear-btn" data-zero-clear>Limpiar filtros</button>
+    </div>
+
+    <div id={moreFiltersId} class="boxes-section is-collapsible" data-boxes-section>
+      <div class="boxes-row">
+        <span class="boxes-label">Tipo</span>
+        <div class="boxes-grid-2">
+          {
+            TIPOS_BUSCADOR.map((tipo) => (
+              <button
+                type="button"
+                class="filter-box"
+                data-tipo-box={tipo.value}
+                aria-pressed="false"
+              >
+                <Icono name="check" size={14} class="box-check is-hidden" />
+                <span>{tipo.label}</span>
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="boxes-row">
+        <span class="boxes-label">Ambientes</span>
+        <div class="boxes-flex">
+          {
+            AMBIENTES_BUSCADOR.map((opt) => (
+              <button
+                type="button"
+                class="filter-box amb-box tabular-nums"
+                data-amb-box={opt.value}
+                aria-pressed="false"
+                aria-label={`${opt.label} ambientes`}
+              >
+                <Icono name="check" size={14} class="box-check is-hidden" />
+                <span>{opt.label}</span>
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="boxes-row">
+        <span class="boxes-label">Filtros</span>
+        <div class="boxes-grid-2">
+          {
+            FILTROS_BUSCADOR.map((item) => (
+              <button
+                type="button"
+                class:list={['filter-box', { 'is-hidden': item.onlyVenta }]}
+                data-feature-box={item.key}
+                data-only-venta={item.onlyVenta ? 'true' : undefined}
+                aria-pressed="false"
+              >
+                <Icono name="check" size={14} class="box-check is-hidden" />
+                <Icono name={item.icon} size={14} class="box-icon" />
+                <span class="truncate">{item.label}</span>
+              </button>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {
+    mode === 'hero' && propiedades.length > 0 && (
+      <script type="application/json" data-search-items set:html={JSON.stringify(propiedades)} />
+    )
+  }
+</form>
+
+<script>
+  // Toda la lógica de filtros, formateo de miles, contador en vivo y acordeón
+  // vive en src/utils/buscador.ts para dejar este componente enfocado en su HTML y CSS.
+  import { iniciarBuscadores } from '../utils/buscador';
+  iniciarBuscadores();
+</script>
+
+<style>
+  /* Extiende .card; sobre el Hero oscuro usa sombra flotante más profunda */
+  .search-form {
+    overflow: hidden;
+    text-align: left;
+  }
+
+  .search-form.is-hero {
+    border-color: rgba(248, 245, 239, 0.14);
+    box-shadow: var(--shadow-float);
+  }
+
+  /* Barra superior con las pestañas de operación (Todas | Alquilar | Comprar) */
+  .search-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0 0.75rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  /* Contenedor horizontal de las pestañas de operación */
+  .op-tabs {
+    display: flex;
+    align-items: center;
+  }
+
+  /* Pestaña de operación con indicador inferior naranja de marca */
+  .op-tab {
+    position: relative;
+    height: 3rem;
+    padding: 0 1rem;
+    border: 0;
+    background: transparent;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-muted-foreground);
+    cursor: pointer;
+    transition: color 150ms ease;
+  }
+
+  .op-tab:hover {
+    color: var(--color-foreground);
+  }
+
+  .op-tab.is-active {
+    color: var(--color-primary);
+  }
+
+  .op-tab.is-active::after {
+    content: '';
+    position: absolute;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0;
+    height: 2.5px;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-brand);
+  }
+
+  /* Oculta el subrayado estático cuando el indicador deslizante JS está activo */
+  .op-tabs.has-sliding-indicator .op-tab.is-active::after {
+    opacity: 0;
+  }
+
+  /* En móvil apila campos -> Más filtros -> acordeón -> aviso -> botón Buscar para evitar saltos */
+  .search-body {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      'fields'
+      'more'
+      'boxes'
+      'hint'
+      'submit';
+    gap: 0.75rem;
+    padding: 1rem;
+  }
+
+  /* Contenedor de los selectores principales (Ciudad si aplica, Barrio y Precio máx.) */
+  .primary-fields {
+    grid-area: fields;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  /* Ajuste visual sobre .field-label global para etiquetas sutiles del buscador */
+  .field-label {
+    font-weight: 500;
+    color: var(--color-muted-foreground);
+  }
+
+  /* Posiciona el ícono de pin o la moneda ($ / USD) adentro del campo a la izquierda */
+  .input-wrap {
+    position: relative;
+    margin-top: 0.375rem;
+  }
+
+  /* Altura uniforme (44px) en selectores e input del buscador para alinear exacto con los botones */
+  .input-wrap .field-select,
+  .input-wrap .field-input {
+    height: 2.75rem;
+  }
+
+  .input-prefix {
+    position: absolute;
+    left: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    pointer-events: none;
+    color: var(--color-muted-foreground);
+  }
+
+  .price-currency {
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  /* Padding izquierdo extra según el ancho del prefijo (pin, "$" o "USD") */
+  .has-icon {
+    padding-left: 2.25rem;
+  }
+
+  .is-ars {
+    padding-left: 1.75rem;
+  }
+
+  .is-usd {
+    padding-left: 2.75rem;
+  }
+
+  /* Mensaje inline de validación cuando el monto está fuera de rango (1..4.000.000) */
+  .field-error {
+    margin-top: 0.25rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--color-destructive);
+  }
+
+  /* Aviso suave con acción rápida cuando la combinación de filtros da 0 propiedades */
+  .zero-hint {
+    grid-area: hint;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 0.75rem;
+    padding: 0.625rem 0.75rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-accent);
+    color: var(--color-accent-foreground);
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  /* Acción rápida para reiniciar los filtros desde el aviso de 0 propiedades */
+  .zero-clear-btn {
+    border: 0;
+    background: transparent;
+    padding: 0.25rem 0;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--color-primary);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  /* Contenedor del botón desplegable "Más filtros" (visible en móvil y desktop para compactar la tarjeta) */
+  .more-wrap {
+    grid-area: more;
+    display: flex;
+  }
+
+  .more-filters-btn {
+    width: 100%;
+    height: 2.75rem;
+  }
+
+  /* Estado desplegado acorde a la estética actual: borde suave y halo naranja más presente que en hover */
+  .more-filters-btn[aria-expanded='true'] {
+    border-color: var(--color-border-brand);
+    background-color: var(--color-selected);
+    color: var(--color-foreground);
+    box-shadow: var(--shadow-active-brand);
+  }
+
+  .more-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    padding: 0 0.3rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-primary);
+    color: var(--color-primary-foreground);
+    font-size: 0.6875rem;
+    font-weight: 700;
+  }
+
+  /* Contenedor del botón principal "Ver propiedades" / "Ver N propiedades" */
+  .submit-wrap {
+    grid-area: submit;
+    display: flex;
+  }
+
+  .submit-btn {
+    width: 100%;
+    height: 2.75rem;
+  }
+
+  .submit-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  /* Bloque inferior colapsable con las tres filas de boxes acumulables (Tipo, Ambientes, Filtros) */
+  .boxes-section {
+    grid-area: boxes;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-top: 0.875rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  /* Comienza plegado en móvil y desktop para mostrar un buscador liviano y resultados arriba del fold */
+  .boxes-section.is-collapsible {
+    display: none;
+  }
+
+  .boxes-section.is-collapsible.is-expanded {
+    display: flex;
+  }
+
+  .boxes-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  /* Rótulo en mayúsculas a la izquierda de cada fila de boxes */
+  .boxes-label {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-muted-foreground);
+  }
+
+  /* En móvil los boxes de Tipo y Filtros van en 2 columnas prolijas; Ambientes fluye en fila */
+  .boxes-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.375rem;
+  }
+
+  .boxes-flex {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+  }
+
+  /* Botón toggle minimalista compartido por Tipo, Ambientes y Filtros (altura táctil 44px en móvil) */
+  .filter-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+    background-color: var(--color-surface-soft);
+    color: var(--color-muted-foreground);
+    font-size: 0.75rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease;
+  }
+
+  .filter-box:hover {
+    border-color: var(--color-border-brand);
+    color: var(--color-foreground);
+  }
+
+  .filter-box.is-active {
+    border-color: var(--color-brand);
+    background-color: var(--color-accent);
+    color: var(--color-accent-foreground);
+    font-weight: 600;
+  }
+
+  /* Ancho mínimo uniforme para los boxes numéricos cortos (1, 2, 3, 4, 5+) */
+  .amb-box {
+    min-width: 2.75rem;
+  }
+
+  @media (min-width: 640px) {
+    .search-head {
+      padding: 0 1.25rem;
+    }
+
+    .op-tab {
+      padding: 0 1.25rem;
+    }
+
+    .search-body {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        'fields fields'
+        'more submit'
+        'hint hint'
+        'boxes boxes';
+      gap: 0.875rem;
+      padding: 1.25rem;
+    }
+
+    .search-body.has-price .primary-fields {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .more-filters-btn {
+      width: auto;
+      padding: 0 1rem;
+    }
+
+    .submit-btn {
+      width: auto;
+      min-width: 11.5rem;
+    }
+
+    .boxes-row {
+      flex-direction: row;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .boxes-label {
+      width: 5rem;
+      flex-shrink: 0;
+    }
+
+    .boxes-grid-2 {
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    .filter-box {
+      min-height: 2.25rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    /* Fila superior única equilibrada: campos ocupan 1fr y los dos botones se alinean a la derecha */
+    .search-body {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      grid-template-areas:
+        'fields more submit'
+        'hint hint hint'
+        'boxes boxes boxes';
+      column-gap: 0.75rem;
+    }
+
+    .search-body.has-price .primary-fields {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .search-body.has-price.has-city .primary-fields {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .search-body:not(.has-price).has-city .primary-fields {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    /* Compensa el alto de .field-label (1rem) + margin-top de .input-wrap (0.375rem) para alinear botones */
+    .more-wrap,
+    .submit-wrap {
+      padding-top: 1.375rem;
+      align-items: flex-start;
+    }
+
+    .submit-btn {
+      padding: 0 1.5rem;
+    }
+  }
+</style>

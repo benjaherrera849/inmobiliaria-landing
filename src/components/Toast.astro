@@ -1,0 +1,136 @@
+---
+---
+
+<div
+  id="toast-region"
+  class="toast-region"
+  popover="manual"
+  aria-live="polite"
+  aria-atomic="true"
+></div>
+
+<script>
+  import type { ToastMensaje } from '../types/ui';
+
+  // Escucha avisos globales disparados con notifyToast() desde cualquier formulario del sitio
+  // y los muestra arriba a la derecha. Usa popover="manual" para renderizar en el Top Layer
+  // del navegador y quedar siempre visible incluso sobre un <dialog> modal abierto.
+  const region = document.getElementById('toast-region') as HTMLElement | null;
+
+  function abrirPopover() {
+    if (!region || typeof region.showPopover !== 'function') return;
+    try {
+      if (!region.matches(':popover-open')) region.showPopover();
+    } catch {
+      // Navegadores sin Popover API siguen viendo el contenedor fijo con z-index alto.
+    }
+  }
+
+  function cerrarPopoverSiVacio() {
+    if (!region || region.childElementCount > 0 || typeof region.hidePopover !== 'function') return;
+    try {
+      if (region.matches(':popover-open')) region.hidePopover();
+    } catch {
+      // Sin efecto si el popover ya estaba cerrado o no es soportado.
+    }
+  }
+
+  function mostrarAviso(datos: ToastMensaje) {
+    if (!region) return;
+
+    const tarjeta = document.createElement('div');
+    tarjeta.className = `toast-item ${datos.type === 'error' ? 'is-error' : 'is-success'}`;
+    tarjeta.setAttribute('role', datos.type === 'error' ? 'alert' : 'status');
+
+    const titulo = document.createElement('p');
+    titulo.className = 'toast-title';
+    titulo.textContent = datos.title;
+    tarjeta.appendChild(titulo);
+
+    if (datos.description) {
+      const texto = document.createElement('p');
+      texto.className = 'toast-desc';
+      texto.textContent = datos.description;
+      tarjeta.appendChild(texto);
+    }
+
+    region.appendChild(tarjeta);
+    abrirPopover();
+
+    // Esperamos 3.8s, activamos la animación de salida y luego borramos el nodo del DOM.
+    window.setTimeout(() => {
+      tarjeta.classList.add('is-leaving');
+      window.setTimeout(() => {
+        tarjeta.remove();
+        cerrarPopoverSiVacio();
+      }, 220);
+    }, datos.duration ?? 3800);
+  }
+
+  window.addEventListener('app:toast', (event) => {
+    const { detail } = event as CustomEvent<ToastMensaje>;
+    if (detail?.title) mostrarAviso(detail);
+  });
+</script>
+
+<style>
+  /* Contenedor fijo en el Top Layer (popover="manual") arriba a la derecha; resetea bordes/márgenes de popover */
+  .toast-region {
+    position: fixed;
+    inset: 1rem 1rem auto auto;
+    z-index: 80;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: min(22rem, calc(100vw - 2rem));
+    pointer-events: none;
+  }
+
+  /* Mientras no haya avisos abiertos, evita ocupar espacio invisible en el Top Layer */
+  .toast-region:not(:popover-open):empty {
+    display: none;
+  }
+
+  /* Tarjeta de cada aviso (inyectada por JS, por eso lleva :global); borde izquierdo indica éxito/error */
+  .toast-region :global(.toast-item) {
+    pointer-events: auto;
+    padding: 0.875rem 1rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    background-color: var(--color-card);
+    color: var(--color-foreground);
+    box-shadow: var(--shadow-float);
+    border-left: 4px solid var(--color-primary);
+    transition:
+      opacity 200ms ease,
+      transform 200ms ease;
+  }
+
+  .toast-region :global(.toast-item.is-error) {
+    border-left-color: var(--color-destructive);
+  }
+
+  /* Estado de salida suave justo antes de quitar el aviso del DOM */
+  .toast-region :global(.toast-item.is-leaving) {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+
+  .toast-region :global(.toast-title) {
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .toast-region :global(.toast-desc) {
+    margin-top: 0.25rem;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--color-muted-foreground);
+  }
+</style>

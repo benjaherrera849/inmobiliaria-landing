@@ -1,0 +1,248 @@
+---
+import BrandLogo from './BrandLogo.astro';
+import Icono from './Icono.astro';
+import type { NavLink } from '../data/sitio';
+
+interface Props {
+  brandName: string;
+  navLinks: readonly NavLink[];
+}
+
+const { brandName, navLinks } = Astro.props;
+const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isActive = (href: string) => !href.includes('#') && pathname === href;
+---
+
+<header class="site-header" data-site-header>
+  <div class="container header-inner">
+    <a href="/" class="brand-link" aria-label={`Inicio — ${brandName}`}>
+      <BrandLogo brandName={brandName} />
+    </a>
+
+    <nav aria-label="Navegación principal" class="nav-desktop">
+      <ul>
+        {
+          navLinks.map((link) => (
+            <li>
+              <a
+                href={link.href}
+                class:list={[{ 'is-active': isActive(link.href) }]}
+                aria-current={isActive(link.href) ? 'page' : undefined}
+              >
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <button
+      type="button"
+      id="menu-toggle"
+      class="menu-btn mobile-only"
+      aria-expanded="false"
+      aria-controls="menu-mobile"
+      aria-label="Abrir menú"
+    >
+      <Icono name="menu" size={20} class="icon-menu" />
+      <Icono name="x" size={20} class="icon-close is-hidden" />
+    </button>
+  </div>
+
+  <nav id="menu-mobile" aria-label="Menú móvil" class="nav-mobile is-hidden">
+    <ul>
+      {
+        navLinks.map((link) => (
+          <li>
+            <a
+              href={link.href}
+              class:list={[{ 'is-active': isActive(link.href) }]}
+              aria-current={isActive(link.href) ? 'page' : undefined}
+            >
+              {link.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</header>
+
+<script>
+  // Menú desplegable móvil: cierra al elegir enlace, al hacer clic afuera o con Escape (devolviendo el foco).
+  const headerEl = document.querySelector<HTMLElement>('[data-site-header]');
+  const toggleBtn = document.getElementById('menu-toggle') as HTMLButtonElement | null;
+  const mobileNav = document.getElementById('menu-mobile');
+  const iconMenu = toggleBtn?.querySelector('.icon-menu');
+  const iconClose = toggleBtn?.querySelector('.icon-close');
+
+  function estaAbierto() {
+    return Boolean(mobileNav && !mobileNav.classList.contains('is-hidden'));
+  }
+
+  function closeMenu(devolverFoco = false) {
+    if (!estaAbierto()) return;
+    mobileNav?.classList.add('is-hidden');
+    iconMenu?.classList.remove('is-hidden');
+    iconClose?.classList.add('is-hidden');
+    toggleBtn?.setAttribute('aria-expanded', 'false');
+    toggleBtn?.setAttribute('aria-label', 'Abrir menú');
+    if (devolverFoco) toggleBtn?.focus();
+  }
+
+  toggleBtn?.addEventListener('click', () => {
+    const isNowHidden = mobileNav?.classList.toggle('is-hidden');
+    iconMenu?.classList.toggle('is-hidden', !isNowHidden);
+    iconClose?.classList.toggle('is-hidden', Boolean(isNowHidden));
+    toggleBtn.setAttribute('aria-expanded', String(!isNowHidden));
+    toggleBtn.setAttribute('aria-label', isNowHidden ? 'Abrir menú' : 'Cerrar menú');
+  });
+
+  mobileNav?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => closeMenu()));
+
+  document.addEventListener('click', (event) => {
+    if (!estaAbierto()) return;
+    if (headerEl && !headerEl.contains(event.target as Node)) {
+      closeMenu();
+    }
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && estaAbierto()) {
+      closeMenu(true);
+    }
+  });
+</script>
+
+<style>
+  /* Barra superior fija con fondo traslúcido y blur al scrollear */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    border-bottom: 1px solid var(--color-border);
+    background-color: var(--color-glass);
+    backdrop-filter: blur(10px);
+  }
+
+  /* Alinea marca a la izquierda y navegación o botón de menú a la derecha (altura fija 64px) */
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    height: 4rem;
+  }
+
+  /* Quita el subrayado del enlace del logo */
+  .brand-link {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    text-decoration: none;
+  }
+
+  /* Navegación principal oculta en móvil (< 768px) */
+  .nav-desktop {
+    display: none;
+  }
+
+  .nav-desktop ul {
+    display: flex;
+    align-items: center;
+    gap: 1.75rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .nav-desktop a {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-muted-foreground);
+    text-decoration: none;
+    transition: color 150ms ease;
+  }
+
+  .nav-desktop a:hover,
+  .nav-desktop a.is-active {
+    color: var(--color-foreground);
+  }
+
+  .nav-desktop a.is-active {
+    font-weight: 600;
+  }
+
+  /* Botón táctil cuadrado (44px) para abrir y cerrar el menú en móvil */
+  .menu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex-shrink: 0;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    background-color: var(--color-surface-soft);
+    color: var(--color-foreground);
+    cursor: pointer;
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease;
+  }
+
+  .menu-btn:hover {
+    background-color: var(--color-accent);
+    border-color: var(--color-border-brand);
+    color: var(--color-primary);
+  }
+
+  /* Menú desplegable vertical exclusivo de móvil */
+  .nav-mobile {
+    border-top: 1px solid var(--color-border);
+    background-color: var(--color-card);
+    padding: 0.25rem 1rem 0.75rem;
+    box-shadow: var(--shadow-float);
+  }
+
+  .nav-mobile ul {
+    display: flex;
+    flex-direction: column;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .nav-mobile li a {
+    display: flex;
+    align-items: center;
+    min-height: 3rem;
+    border-bottom: 1px solid var(--color-border);
+    font-size: 1rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: color 150ms ease;
+  }
+
+  .nav-mobile li:last-child a {
+    border-bottom: 0;
+  }
+
+  .nav-mobile li a:hover,
+  .nav-mobile li a.is-active {
+    color: var(--color-primary);
+  }
+
+  @media (min-width: 768px) {
+    .nav-desktop {
+      display: block;
+    }
+
+    .mobile-only,
+    .nav-mobile {
+      display: none !important;
+    }
+  }
+</style>

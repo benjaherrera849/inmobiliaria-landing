@@ -1,0 +1,172 @@
+---
+import BrandLogo from './BrandLogo.astro';
+import Icono from './Icono.astro';
+import type { BrandContact } from '../data/sitio';
+
+interface Props {
+  contact: BrandContact;
+}
+
+const { contact } = Astro.props;
+const currentYear = new Date().getFullYear();
+---
+
+<footer id="contacto" class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <BrandLogo brandName={contact.fullName} city={contact.city} showTagline />
+      <p class="footer-desc">
+        Alquileres, compra, venta y tasaciones en Olavarría, Buenos Aires. Atención cercana con
+        requisitos y valores claros desde el primer contacto.
+      </p>
+      <p class="footer-matricula">
+        <strong>{contact.brokerFullName}</strong> · {contact.brokerRole} ·{' '}
+        {contact.brokerMatricula}
+      </p>
+    </div>
+
+    <div class="footer-col">
+      <p class="footer-heading">Contacto</p>
+      <p class="footer-row">
+        <Icono name="map-pin" size={16} class="text-primary" />
+        <span>{contact.address}</span>
+      </p>
+      <p class="footer-row">
+        <Icono name="clock" size={16} class="text-primary" />
+        <span>{contact.hours}</span>
+      </p>
+      <a href={contact.phoneHref} class="footer-row">
+        <Icono name="phone" size={16} class="text-primary" />
+        <span>{contact.phoneDisplay}</span>
+      </a>
+      <a href={`mailto:${contact.email}`} class="footer-row">
+        <Icono name="mail" size={16} class="text-primary" />
+        <span>{contact.email}</span>
+      </a>
+      <a
+        href={contact.instagramUrl}
+        target="_blank"
+        rel="noreferrer noopener"
+        class="footer-row"
+      >
+        <Icono name="instagram" size={16} class="text-primary" />
+        <span>{contact.instagramHandle}</span>
+      </a>
+    </div>
+
+    <div class="footer-col">
+      <p class="footer-heading">Accesos</p>
+      <a href="/propiedades" class="footer-row">Catálogo de propiedades</a>
+      <a href="/tasaciones" class="footer-row">Solicitar tasación</a>
+      <a
+        href={contact.crmUrl}
+        target="_blank"
+        rel="noreferrer noopener"
+        class="footer-row footer-crm"
+      >
+        <span>Acceso CRM interno</span>
+        <Icono name="arrow-up-right" size={14} />
+      </a>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    © {currentYear} {contact.fullName} · {contact.city}
+  </div>
+</footer>
+
+<style>
+  /* Contenedor principal del pie de página */
+  .site-footer {
+    border-top: 1px solid var(--color-border);
+    background-color: var(--color-card);
+  }
+
+  /* Grilla de 1 columna en móvil que pasa a 3 columnas (Marca, Contacto, Accesos) en desktop */
+  .footer-grid {
+    display: grid;
+    gap: 2rem;
+    padding-top: 3rem;
+    padding-bottom: 3rem;
+  }
+
+  /* Texto descriptivo corto debajo del logo */
+  .footer-desc {
+    margin-top: 0.875rem;
+    max-width: 24rem;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--color-muted-foreground);
+  }
+
+  /* Identificación legal del martillero responsable y número de matrícula */
+  .footer-matricula {
+    margin-top: 0.75rem;
+    max-width: 24rem;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--color-muted-foreground);
+  }
+
+  .footer-matricula strong {
+    color: var(--color-foreground);
+  }
+
+  /* Columna vertical de enlaces y datos de contacto */
+  .footer-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 0.875rem;
+    color: var(--color-muted-foreground);
+  }
+
+  /* Título de cada columna ("Contacto", "Accesos") */
+  .footer-heading {
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    color: var(--color-foreground);
+  }
+
+  /* Fila táctil de 40px mínimo para que los enlaces tel/mailto/rutas sean cómodos en móvil */
+  .footer-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    text-decoration: none;
+    transition: color 150ms ease;
+  }
+
+  a.footer-row:hover {
+    color: var(--color-foreground);
+  }
+
+  /* Destaca en color primario el acceso al CRM interno */
+  .footer-crm {
+    font-weight: 600;
+    color: var(--color-primary);
+  }
+
+  .footer-crm:hover {
+    color: var(--color-primary-dark);
+  }
+
+  /* Banda final de copyright */
+  .footer-bottom {
+    border-top: 1px solid var(--color-border);
+    background-color: var(--color-surface);
+    padding: 1rem;
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--color-muted-foreground);
+  }
+
+  @media (min-width: 768px) {
+    .footer-grid {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr) minmax(0, 0.8fr);
+      padding-top: 3.5rem;
+      padding-bottom: 3.5rem;
+    }
+  }
+</style>

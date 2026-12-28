@@ -1,0 +1,460 @@
+---
+import { Image } from 'astro:assets';
+import Icono from './Icono.astro';
+import type { Propiedad } from '../types/propiedad';
+import { getHighlights } from '../utils/formato';
+
+interface Props {
+  propiedad: Propiedad;
+  priority?: boolean;
+  hideCityBadge?: boolean;
+  initialHidden?: boolean;
+}
+
+const {
+  propiedad,
+  priority = false,
+  hideCityBadge = false,
+  initialHidden = false,
+} = Astro.props;
+const slides = propiedad.galeria.length > 0 ? propiedad.galeria : [propiedad.imagen];
+const highlights = getHighlights(propiedad).filter((tag) => tag !== 'Apto crédito');
+const visibles = highlights.slice(0, 3);
+const extraCount = highlights.length - visibles.length;
+const direccionCorta = propiedad.ubicacion.split('·')[0]?.trim() || propiedad.ubicacion;
+const cardSizes = '(min-width: 1024px) 360px, (min-width: 640px) 48vw, 94vw';
+---
+
+<article
+  class:list={['card property-card', { 'is-hidden': initialHidden }]}
+  data-property-card
+  data-property-id={propiedad.id}
+>
+  <div class="card-media" data-card-carousel data-property-id={propiedad.id}>
+    <div
+      class:list={['carousel-track no-scrollbar', { 'is-scrollable': slides.length > 1 }]}
+      data-carousel-track
+      role="region"
+      aria-label={`Fotos de ${propiedad.titulo}`}
+    >
+      {
+        slides.map((src, idx) => (
+          <a
+            href={`/propiedad/${propiedad.id}`}
+            class="carousel-slide"
+            tabindex="-1"
+            data-carousel-link
+          >
+            {typeof src === 'string' ? (
+              <img
+                src={src}
+                alt={`${propiedad.titulo} — foto ${idx + 1} de ${slides.length}`}
+                loading={priority && idx === 0 ? 'eager' : 'lazy'}
+                width="900"
+                height="700"
+              />
+            ) : (
+              <Image
+                src={src}
+                alt={`${propiedad.titulo} — foto ${idx + 1} de ${slides.length}`}
+                widths={[480, 760]}
+                sizes={cardSizes}
+                format="webp"
+                loading={priority && idx === 0 ? 'eager' : 'lazy'}
+              />
+            )}
+          </a>
+        ))
+      }
+    </div>
+
+    <div class="badges-left">
+      <span class="badge-op">{propiedad.operacion}</span>
+      {!hideCityBadge && propiedad.ciudad && <span class="badge-city">{propiedad.ciudad}</span>}
+    </div>
+
+    {
+      slides.length > 1 && (
+        <>
+          <button
+            type="button"
+            class="carousel-arrow is-prev"
+            data-carousel-prev
+            aria-label="Foto anterior"
+          >
+            <Icono name="chevron-left" size={16} />
+          </button>
+          <button
+            type="button"
+            class="carousel-arrow is-next"
+            data-carousel-next
+            aria-label="Foto siguiente"
+          >
+            <Icono name="chevron-right" size={16} />
+          </button>
+
+          <div class="carousel-dots" aria-label="Indicador de fotos">
+            {slides.map((_, idx) => (
+              <button
+                type="button"
+                class:list={[{ 'is-active': idx === 0 }]}
+                data-carousel-dot={idx}
+                aria-label={`Ir a foto ${idx + 1}`}
+                aria-current={idx === 0 ? 'true' : undefined}
+              />
+            ))}
+          </div>
+        </>
+      )
+    }
+  </div>
+
+  <div class="card-body">
+    <a href={`/propiedad/${propiedad.id}`} class="card-summary">
+      <h3 class="card-title line-clamp-2">{propiedad.titulo}</h3>
+      <p class="card-address">
+        <Icono name="map-pin" size={14} class="text-primary" />
+        <span class="truncate">{direccionCorta}</span>
+      </p>
+
+      <div class="price-box">
+        <strong class="tabular-nums">{propiedad.precio}</strong>
+      </div>
+    </a>
+
+    {
+      visibles.length > 0 && (
+        <div class="tags-row">
+          {visibles.map((tag) => (
+            <span class="kicker">{tag}</span>
+          ))}
+          {extraCount > 0 && <span class="tag-extra">+{extraCount}</span>}
+        </div>
+      )
+    }
+
+    <div class="card-footer">
+      <div class="metrics-row tabular-nums">
+        <span>
+          <Icono name="maximize" size={14} />
+          {propiedad.metros} m²
+        </span>
+        {
+          propiedad.ambientes > 0 ? (
+            <span>
+              <Icono name="door-open" size={14} />
+              {propiedad.ambientes} amb.
+            </span>
+          ) : propiedad.habitaciones > 0 ? (
+            <span>
+              <Icono name="bed-double" size={14} />
+              {propiedad.habitaciones} dorm.
+            </span>
+          ) : null
+        }
+        {
+          propiedad.banos > 0 && (
+            <span>
+              <Icono name="bath" size={14} />
+              {propiedad.banos} {propiedad.banos === 1 ? 'baño' : 'baños'}
+            </span>
+          )
+        }
+      </div>
+
+      <a href={`/propiedad/${propiedad.id}`} class="btn btn-outline btn-sm btn-full icon-hover">
+        <span class="icon-hover-default">
+          <span>Ver detalles</span>
+          <Icono name="arrow-right" size={14} />
+        </span>
+        <span class="icon-hover-badge" aria-hidden="true">
+          <Icono name="arrow-right" size={16} />
+        </span>
+      </a>
+    </div>
+  </div>
+</article>
+
+<script>
+  import { vincularCarruselScroll } from '../utils/carrusel';
+
+  // Sincroniza flechas, puntos y deslizamiento táctil (scroll-snap) en cada tarjeta con varias fotos.
+  document.querySelectorAll<HTMLElement>('[data-card-carousel]').forEach((carousel) => {
+    const track = carousel.querySelector<HTMLElement>('[data-carousel-track]');
+    const dots = carousel.querySelectorAll<HTMLButtonElement>('[data-carousel-dot]');
+    const propertyId = carousel.dataset.propertyId || '';
+
+    if (!track || dots.length <= 1) return;
+
+    const carrusel = vincularCarruselScroll({
+      track,
+      total: dots.length,
+      propertyId,
+      source: 'card',
+      onChange: (indice) => {
+        dots.forEach((dot, i) => {
+          const activo = i === indice;
+          dot.classList.toggle('is-active', activo);
+          if (activo) dot.setAttribute('aria-current', 'true');
+          else dot.removeAttribute('aria-current');
+        });
+      },
+    });
+
+    carousel.querySelector('[data-carousel-prev]')?.addEventListener('click', () => {
+      carrusel.irAFoto(carrusel.getActual() - 1);
+    });
+    carousel.querySelector('[data-carousel-next]')?.addEventListener('click', () => {
+      carrusel.irAFoto(carrusel.getActual() + 1);
+    });
+    dots.forEach((dot) => {
+      dot.addEventListener('click', () => carrusel.irAFoto(Number(dot.dataset.carouselDot || '0')));
+    });
+  });
+</script>
+
+<style>
+  /* Extiende .card para ordenar imagen y cuerpo en columna y elevar suavemente al pasar el mouse */
+  .property-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition:
+      transform 200ms ease,
+      border-color 200ms ease,
+      box-shadow 200ms ease;
+  }
+
+  .property-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-border-brand);
+    box-shadow: var(--shadow-float);
+  }
+
+  /* Contenedor de relación 16:10 (4:3 en desktop) que aloja el carrusel y los badges flotantes */
+  .card-media {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background-color: var(--color-surface);
+  }
+
+  /* Pista horizontal: solo activa scroll horizontal cuando hay 2+ fotos y bloquea overflow vertical */
+  .carousel-track {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .carousel-track.is-scrollable {
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+  }
+
+  /* Cada foto ocupa el 100% del ancho de la tarjeta y se imanta al centro al soltar */
+  .carousel-slide {
+    display: block;
+    width: 100%;
+    height: 100%;
+    flex-shrink: 0;
+    scroll-snap-align: center;
+  }
+
+  .card-media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 500ms ease;
+  }
+
+  .property-card:hover .card-media :global(img) {
+    transform: scale(1.03);
+  }
+
+  /* Agrupa operación y ciudad en la esquina superior izquierda de la foto */
+  .badges-left {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    pointer-events: none;
+  }
+
+  .badge-city {
+    padding: 0.25rem 0.625rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-glass);
+    color: var(--color-foreground);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    box-shadow: var(--shadow-xs);
+  }
+
+  /* Tira inferior de puntos indicadores; el pseudo-elemento amplía el área táctil sin deformar el punto */
+  .carousel-dots {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.625rem;
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .carousel-dots button {
+    position: relative;
+    width: 0.5rem;
+    height: 0.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: rgba(255, 255, 255, 0.68);
+    cursor: pointer;
+    transition:
+      width 180ms ease,
+      background-color 180ms ease;
+  }
+
+  .carousel-dots button::after {
+    content: '';
+    position: absolute;
+    inset: -0.625rem -0.25rem;
+  }
+
+  .carousel-dots button:hover {
+    background-color: var(--color-glass);
+  }
+
+  .carousel-dots button.is-active {
+    width: 1.25rem;
+    background-color: var(--color-card);
+    box-shadow: var(--shadow-xs);
+  }
+
+  /* En pantallas táctiles el usuario desliza con el dedo; ocultamos las flechas laterales */
+  @media (hover: none) {
+    .card-media :global(.carousel-arrow) {
+      display: none;
+    }
+  }
+
+  /* En desktop las flechas aparecen al pasar el mouse o enfocar con teclado para limpiar las fotos */
+  @media (hover: hover) {
+    .card-media :global(.carousel-arrow) {
+      opacity: 0;
+    }
+
+    .property-card:hover .card-media :global(.carousel-arrow),
+    .card-media :global(.carousel-arrow:focus-visible) {
+      opacity: 1;
+    }
+  }
+
+  /* Cuerpo en columna flexible para que el botón "Ver detalles" siempre quede alineado abajo */
+  .card-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 1rem;
+  }
+
+  /* Bloque clicable con título descriptivo, dirección y precio */
+  .card-summary {
+    display: block;
+    text-decoration: none;
+  }
+
+  /* Título real de la propiedad con recorte limpio a 2 líneas (.line-clamp-2 en global.css) */
+  .card-title {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  /* Fila corta de dirección con ícono de pin */
+  .card-address {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-top: 0.5rem;
+    font-size: 0.75rem;
+    color: var(--color-muted-foreground);
+  }
+
+  /* Recuadro sutil que destaca el valor principal de la propiedad */
+  .price-box {
+    display: flex;
+    align-items: center;
+    margin-top: 0.75rem;
+    padding: 0.75rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    background-color: var(--color-surface-soft);
+  }
+
+  .price-box strong {
+    font-size: 1.125rem;
+    letter-spacing: -0.02em;
+  }
+
+  /* Fila de hasta 3 atributos destacados + badge "+N" si hay más (solo se renderiza cuando hay tags) */
+  .tags-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+    margin-top: 0.75rem;
+  }
+
+  .tag-extra {
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-secondary);
+    color: var(--color-muted-foreground);
+    font-size: 0.6875rem;
+    font-weight: 600;
+  }
+
+  /* Pie empujado al fondo (margin-top: auto) para emparejar tarjetas de distinta altura */
+  .card-footer {
+    margin-top: auto;
+    padding-top: 0.75rem;
+  }
+
+  /* Tira de métricas (m², ambientes, baños) separada por borde superior */
+  .metrics-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.875rem;
+    margin-bottom: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--color-border);
+    font-size: 0.75rem;
+    color: var(--color-muted-foreground);
+  }
+
+  .metrics-row span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  @media (min-width: 640px) {
+    .card-media {
+      aspect-ratio: 4 / 3;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .property-card:hover,
+    .property-card:hover .card-media :global(img) {
+      transform: none;
+    }
+  }
+</style>

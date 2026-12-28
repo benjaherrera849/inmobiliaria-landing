@@ -1,0 +1,69 @@
+---
+interface Props {
+  codigo: string;
+  titulo: string;
+  descripcion: string;
+}
+
+const { codigo, titulo, descripcion } = Astro.props;
+---
+
+<section class="not-found">
+  <div class="container not-found-inner">
+    <p class="code">{codigo}</p>
+    <h1>{titulo}</h1>
+    <p class="text">{descripcion}</p>
+    <div class="actions">
+      <a href="/" class="btn btn-primary advanced-hover">Ir al inicio</a>
+      <a href="/propiedades" class="btn btn-outline advanced-hover">Ver catálogo</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Centra verticalmente el estado 404 en el alto disponible entre Header y Footer */
+  .not-found {
+    display: flex;
+    align-items: center;
+    min-height: calc(100vh - 16rem);
+    padding: 4rem 0;
+  }
+
+  /* Ancho acotado y texto centrado para buena lectura */
+  .not-found-inner {
+    max-width: 28rem;
+    text-align: center;
+  }
+
+  .not-found-inner h1 {
+    margin-top: 1rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  /* Número 404 grande en color primario */
+  .code {
+    font-size: 3.75rem;
+    font-weight: 700;
+    letter-spacing: -0.05em;
+    line-height: 1;
+    color: var(--color-primary);
+  }
+
+  /* Texto explicativo debajo del título */
+  .text {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--color-muted-foreground);
+  }
+
+  /* Fila de botones para volver al Home o al Catálogo */
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.625rem;
+    margin-top: 1.5rem;
+  }
+</style>
