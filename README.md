@@ -16,6 +16,7 @@ Este frontend partió de una landing demo (https://landing-demo-benjah.vercel.ap
 - **Leaflet con carga diferida**: es la única dependencia externa de UI; se importa de forma dinámica recién cuando el usuario se acerca al mapa (`IntersectionObserver`), usando MapTiler con fallback automático a OpenStreetMap.
 - **Arquitectura modular**: las páginas en `src/pages/` son finas y se limitan a componer el `Layout` e inyectar datos por props. Cada componente concentra su propia lógica y estilos, mientras que los tokens y patrones reutilizados viven en `src/styles/global.css`.
 - **Accesibilidad y rendimiento**: diseño *mobile-first*, navegación por teclado, estados `:focus-visible`, imágenes optimizadas en WebP y soporte completo para `prefers-reduced-motion`.
+- **SEO, GEO/AEO y URLs limpias**: URLs canónicas sin barra final (`drop-trailing-slash`), `robots.txt` habilitando buscadores y bots de IA, `sitemap.xml` y `llms.txt` generados en build, JSON-LD `@graph` por página y sección local de FAQs. Ver la guía de calidad de URLs (incluida la mejora futura a slugs descriptivos en `/propiedad/[id]`) en [docs/seo-y-geo.md](docs/seo-y-geo.md).
 
 ## Flujo de desarrollo con IA
 
@@ -43,4 +44,5 @@ Comandos principales:
 
 - [docs/arquitectura-y-backend.md](docs/arquitectura-y-backend.md) — resumen en lenguaje directo de los flujos, puntos delicados y contrato con el backend.
 - [docs/detalle-propiedad-api.md](docs/detalle-propiedad-api.md) — contrato campo por campo del endpoint de detalle de propiedad.
+- [docs/seo-y-geo.md](docs/seo-y-geo.md) — optimizaciones SEO/GEO/AEO implementadas, criterios de calidad para URLs y checklist de publicación.
 - [.agents/README.md](.agents/README.md) — referencia técnica detallada de atributos `data-*`, eventos y servicios externos para facilitar debugging futuro.

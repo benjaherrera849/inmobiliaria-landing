@@ -1,27 +1,26 @@
 ---
-import Icono from '../Icono.astro';
+import Breadcrumbs from '../Breadcrumbs.astro';
+import type { BreadcrumbItem } from '../../types/ui';
 
 interface Props {
   titulo: string;
   subtitulo: string;
-  backHref?: string;
-  backLabel?: string;
+  breadcrumbs?: BreadcrumbItem[];
 }
 
 const {
   titulo,
   subtitulo,
-  backHref = '/',
-  backLabel = 'Volver al inicio',
+  breadcrumbs = [
+    { label: 'Inicio', href: '/' },
+    { label: 'Tasaciones' },
+  ],
 } = Astro.props;
 ---
 
 <section class="tasaciones-hero">
   <div class="container hero-inner">
-    <a href={backHref} class="back-link">
-      <Icono name="arrow-left" size={16} />
-      <span>{backLabel}</span>
-    </a>
+    <Breadcrumbs items={breadcrumbs} />
 
     <div class="hero-copy">
       <h1>{titulo}</h1>

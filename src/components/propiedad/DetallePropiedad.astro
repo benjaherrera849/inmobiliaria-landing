@@ -1,9 +1,11 @@
 ---
+import Breadcrumbs from '../Breadcrumbs.astro';
 import Icono from '../Icono.astro';
 import GaleriaPropiedad from './GaleriaPropiedad.astro';
 import MapaUbicacion from './MapaUbicacion.astro';
 import PanelContacto from './PanelContacto.astro';
 import type { ImagenPropiedad, Propiedad } from '../../types/propiedad';
+import type { BreadcrumbItem } from '../../types/ui';
 
 interface Props {
   propiedad: Propiedad;
@@ -12,9 +14,18 @@ interface Props {
   coordsMapa: { lat: number; lng: number };
   pinLabel: string;
   canonicalUrl: string;
+  breadcrumbs?: BreadcrumbItem[];
 }
 
-const { propiedad, galeria, caracteristicas, coordsMapa, pinLabel, canonicalUrl } = Astro.props;
+const {
+  propiedad,
+  galeria,
+  caracteristicas,
+  coordsMapa,
+  pinLabel,
+  canonicalUrl,
+  breadcrumbs = [],
+} = Astro.props;
 
 const viewPayload = {
   property_id: propiedad.id,
@@ -26,6 +37,8 @@ const viewPayload = {
   moneda: propiedad.moneda,
 };
 ---
+
+{breadcrumbs.length > 0 && <Breadcrumbs items={breadcrumbs} class="detail-breadcrumbs" />}
 
 <div class="detail-top-bar">
   <a href="/propiedades" class="back-link" data-back-catalog>
@@ -218,6 +231,11 @@ const viewPayload = {
 </script>
 
 <style>
+  /* Espaciado superior del breadcrumb en la ficha */
+  .detail-breadcrumbs {
+    padding-top: 1rem;
+  }
+
   /* Barra superior con "Volver al catálogo" a la izquierda y Compartir a la derecha */
   .detail-top-bar {
     display: flex;
@@ -225,7 +243,7 @@ const viewPayload = {
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
-    padding-top: 1rem;
+    padding-top: 0.5rem;
   }
 
   .detail-top-actions {
@@ -367,8 +385,12 @@ const viewPayload = {
   }
 
   @media (min-width: 640px) {
+    .detail-breadcrumbs {
+      padding-top: 1.75rem;
+    }
+
     .detail-top-bar {
-      padding-top: 2rem;
+      padding-top: 0.75rem;
     }
 
     .detail-price {

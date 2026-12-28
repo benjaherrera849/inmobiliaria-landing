@@ -27,41 +27,45 @@ const currentYear = new Date().getFullYear();
 
     <div class="footer-col">
       <p class="footer-heading">Contacto</p>
-      <p class="footer-row">
-        <Icono name="map-pin" size={16} class="text-primary" />
-        <span>{contact.address}</span>
-      </p>
-      <p class="footer-row">
-        <Icono name="clock" size={16} class="text-primary" />
-        <span>{contact.hours}</span>
-      </p>
-      <a href={contact.phoneHref} class="footer-row">
-        <Icono name="phone" size={16} class="text-primary" />
-        <span>{contact.phoneDisplay}</span>
-      </a>
-      <a href={`mailto:${contact.email}`} class="footer-row">
-        <Icono name="mail" size={16} class="text-primary" />
-        <span>{contact.email}</span>
-      </a>
-      <a
-        href={contact.instagramUrl}
-        target="_blank"
-        rel="noreferrer noopener"
-        class="footer-row"
-      >
-        <Icono name="instagram" size={16} class="text-primary" />
-        <span>{contact.instagramHandle}</span>
-      </a>
+      <address class="footer-address">
+        <p class="footer-row">
+          <Icono name="map-pin" size={16} class="text-primary" />
+          <span>{contact.address}</span>
+        </p>
+        <p class="footer-row">
+          <Icono name="clock" size={16} class="text-primary" />
+          <span>{contact.hours}</span>
+        </p>
+        <a href={contact.phoneHref} class="footer-row">
+          <Icono name="phone" size={16} class="text-primary" />
+          <span>{contact.phoneDisplay}</span>
+        </a>
+        <a href={`mailto:${contact.email}`} class="footer-row">
+          <Icono name="mail" size={16} class="text-primary" />
+          <span>{contact.email}</span>
+        </a>
+        <a
+          href={contact.instagramUrl}
+          target="_blank"
+          rel="noreferrer noopener"
+          class="footer-row"
+        >
+          <Icono name="instagram" size={16} class="text-primary" />
+          <span>{contact.instagramHandle}</span>
+        </a>
+      </address>
     </div>
 
     <div class="footer-col">
       <p class="footer-heading">Accesos</p>
-      <a href="/propiedades" class="footer-row">Catálogo de propiedades</a>
-      <a href="/tasaciones" class="footer-row">Solicitar tasación</a>
+      <a href="/propiedades?operacion=Alquiler" class="footer-row">Alquileres en Olavarría</a>
+      <a href="/propiedades?operacion=Venta" class="footer-row">Propiedades en venta</a>
+      <a href="/propiedades" class="footer-row">Catálogo completo</a>
+      <a href="/tasaciones" class="footer-row">Tasaciones en Olavarría</a>
       <a
         href={contact.crmUrl}
         target="_blank"
-        rel="noreferrer noopener"
+        rel="nofollow noreferrer noopener"
         class="footer-row footer-crm"
       >
         <span>Acceso CRM interno</span>
@@ -119,6 +123,14 @@ const currentYear = new Date().getFullYear();
     gap: 0.25rem;
     font-size: 0.875rem;
     color: var(--color-muted-foreground);
+  }
+
+  /* Resetea itálica nativa de <address> manteniendo el apilado de filas de contacto */
+  .footer-address {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-style: normal;
   }
 
   /* Título de cada columna ("Contacto", "Accesos") */

@@ -6,7 +6,9 @@ import HeroBuscador from '../components/home/HeroBuscador.astro';
 import PropiedadesDestacadas from '../components/home/PropiedadesDestacadas.astro';
 import ExploradorMapa from '../components/home/ExploradorMapa.astro';
 import PuenteTasaciones from '../components/home/PuenteTasaciones.astro';
+import InformacionLocalFaq from '../components/home/InformacionLocalFaq.astro';
 import { beneficiosPuenteHome } from '../data/procesos';
+import { ACCESOS_CATALOGO_SEO, FAQ_INMOBILIARIA } from '../data/seo';
 import { BRAND_CONTACT } from '../data/sitio';
 import {
   fetchCatalogoPublico,
@@ -21,17 +23,23 @@ const ciudades = obtenerCiudades(propiedades);
 const barrios = obtenerBarrios(propiedades);
 const propiedadesFiltrables = serializarPropiedadesFiltrables(propiedades);
 const destacadas = ordenarPriorizandoAlquiler(propiedades.filter((p) => p.destacada)).slice(0, 6);
-const ogHero = await getImage({ src: ogPropImg, width: 1200, format: 'webp' });
+const ogHero = await getImage({ src: ogPropImg, width: 1200, format: 'jpeg' });
 ---
 
 <Layout
-  title={`${BRAND_CONTACT.fullName} | Alquileres y propiedades en Olavarría`}
-  description="Casas, departamentos, terrenos y locales en alquiler y venta en Olavarría, Buenos Aires. Contacto directo por WhatsApp y tasaciones sin cargo."
+  title={`Inmobiliaria en Olavarría | ${BRAND_CONTACT.fullName}`}
+  description="Inmobiliaria en Olavarría, Buenos Aires. Casas, departamentos, terrenos y locales en alquiler y venta, y tasaciones sin cargo. Oficina en Lamadrid 2620."
   canonical="/"
   ogImage={ogHero.src}
+  ogImageAlt="Casa con jardín en Olavarría publicada por Lucas Herrera Negocios Inmobiliarios"
 >
   <HeroBuscador cities={ciudades} barrios={barrios} propiedades={propiedadesFiltrables} />
   <PropiedadesDestacadas propiedades={destacadas} hideCityBadge={ciudades.length <= 1} />
   <ExploradorMapa propiedades={propiedades} />
   <PuenteTasaciones beneficios={beneficiosPuenteHome} />
+  <InformacionLocalFaq
+    barrios={barrios}
+    accesos={ACCESOS_CATALOGO_SEO}
+    faqs={FAQ_INMOBILIARIA}
+  />
 </Layout>

@@ -1,0 +1,256 @@
+---
+import Icono from '../Icono.astro';
+import type { AccesoRapidoSeo, FaqItem } from '../../types/ui';
+
+interface Props {
+  barrios: string[];
+  accesos: AccesoRapidoSeo[];
+  faqs: FaqItem[];
+}
+
+const { barrios, accesos, faqs } = Astro.props;
+---
+
+<section
+  id="inmobiliaria-olavarria"
+  aria-labelledby="info-local-heading"
+  class="local-seo-section"
+>
+  <div class="container local-grid">
+    <div class="local-copy">
+      <h2 id="info-local-heading" class="section-title">
+        Inmobiliaria en Olavarría: alquileres, ventas y tasaciones
+      </h2>
+      <p class="local-lead">
+        En <strong>Lucas Herrera Negocios Inmobiliarios</strong> te acompañamos en la búsqueda de
+        casas, departamentos, PH, terrenos y locales comerciales en Olavarría, Buenos Aires.
+        Atendemos en nuestra oficina de <strong>Lamadrid 2620</strong> de lunes a viernes de 9 a
+        15 hs y coordinamos visitas directas por WhatsApp.
+      </p>
+      <p class="local-lead">
+        Publicamos condiciones claras desde el inicio: expensas, plazos, actualización por IPC y
+        garantías en alquileres; inmuebles con documentación verificada y opciones apto crédito en
+        ventas; y tasaciones sin cargo basadas en operaciones reales de cada barrio.
+      </p>
+
+      <div class="hub-groups">
+        <div class="hub-block">
+          <h3>Búsquedas frecuentes</h3>
+          <ul class="hub-links">
+            {
+              accesos.map((acceso) => (
+                <li>
+                  <a href={acceso.href} class="hub-pill">
+                    {acceso.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        {
+          barrios.length > 0 && (
+            <div class="hub-block">
+              <h3>Barrios de Olavarría</h3>
+              <ul class="hub-links">
+                {barrios.map((barrio) => (
+                  <li>
+                    <a
+                      href={`/propiedades?barrio=${encodeURIComponent(barrio)}`}
+                      class="hub-pill"
+                    >
+                      {barrio}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+      </div>
+    </div>
+
+    <div class="faq-col">
+      <h2 class="section-title faq-heading">Preguntas frecuentes</h2>
+      <div class="faq-list">
+        {
+          faqs.map((item) => (
+            <details class="card faq-item">
+              <summary>
+                <span>{item.pregunta}</span>
+                <Icono name="chevron-right" size={16} class="faq-chevron" />
+              </summary>
+              <p>{item.respuesta}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Sección inferior del Home dedicada a contexto local verificable y preguntas frecuentes */
+  .local-seo-section {
+    border-top: 1px solid var(--color-border);
+    background-color: var(--color-background);
+    padding: 3rem 0;
+  }
+
+  /* Apila entidad local y FAQ en móvil; pasa a 2 columnas balanceadas en desktop */
+  .local-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+  }
+
+  .local-copy {
+    min-width: 0;
+  }
+
+  /* Párrafos editoriales concisos sobre la inmobiliaria y sus servicios en Olavarría */
+  .local-lead {
+    margin-top: 0.875rem;
+    font-size: 0.9375rem;
+    line-height: 1.65;
+    color: var(--color-muted-foreground);
+  }
+
+  .local-lead strong {
+    color: var(--color-foreground);
+  }
+
+  /* Contenedor de grupos de enlaces internos hacia filtros del catálogo y barrios */
+  .hub-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    margin-top: 1.75rem;
+  }
+
+  .hub-block h3 {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-muted-foreground);
+  }
+
+  .hub-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    list-style: none;
+    margin: 0.625rem 0 0;
+    padding: 0;
+  }
+
+  /* Pastillas clicables de accesos temáticos y barrios con área táctil cómoda */
+  .hub-pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.25rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--color-border);
+    background-color: var(--color-card);
+    color: var(--color-foreground);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    text-decoration: none;
+    box-shadow: var(--shadow-xs);
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease;
+  }
+
+  .hub-pill:hover {
+    border-color: var(--color-border-brand);
+    background-color: var(--color-accent);
+    color: var(--color-primary);
+  }
+
+  .faq-col {
+    min-width: 0;
+  }
+
+  .faq-heading {
+    margin-bottom: 1rem;
+  }
+
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  /* Ítem de FAQ nativo con <details>/<summary> sin necesidad de JavaScript */
+  .faq-item {
+    overflow: hidden;
+    box-shadow: var(--shadow-xs);
+  }
+
+  .faq-item summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 3rem;
+    padding: 0.875rem 1rem;
+    list-style: none;
+    font-family: var(--font-display);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--color-foreground);
+    cursor: pointer;
+    transition: background-color 150ms ease;
+  }
+
+  .faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-item summary:hover {
+    background-color: var(--color-hover);
+  }
+
+  .faq-item :global(.faq-chevron) {
+    flex-shrink: 0;
+    color: var(--color-primary);
+    transition: transform 200ms ease;
+  }
+
+  .faq-item[open] :global(.faq-chevron) {
+    transform: rotate(90deg);
+  }
+
+  .faq-item p {
+    padding: 0 1rem 1rem;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--color-muted-foreground);
+  }
+
+  @media (min-width: 640px) {
+    .local-seo-section {
+      padding: 4rem 0;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .local-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+      gap: 3rem;
+      align-items: start;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .faq-item :global(.faq-chevron) {
+      transition: none;
+    }
+  }
+</style>

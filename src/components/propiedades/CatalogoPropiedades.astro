@@ -1,8 +1,10 @@
 ---
+import Breadcrumbs from '../Breadcrumbs.astro';
 import BuscadorPropiedades from '../BuscadorPropiedades.astro';
 import TarjetaPropiedad from '../TarjetaPropiedad.astro';
 import Icono from '../Icono.astro';
 import type { Propiedad, PropiedadFiltrable } from '../../types/propiedad';
+import type { BreadcrumbItem } from '../../types/ui';
 
 interface Props {
   propiedades: Propiedad[];
@@ -12,6 +14,7 @@ interface Props {
   opcionesOrden: readonly { value: string; label: string }[];
   ocultarBadgeCiudad: boolean;
   porPagina: number;
+  breadcrumbs?: BreadcrumbItem[];
 }
 
 const {
@@ -22,11 +25,13 @@ const {
   opcionesOrden,
   ocultarBadgeCiudad,
   porPagina,
+  breadcrumbs = [],
 } = Astro.props;
 ---
 
 <section class="catalog-section" data-catalog-page>
   <div class="container">
+    {breadcrumbs.length > 0 && <Breadcrumbs items={breadcrumbs} class="catalog-breadcrumbs" />}
     <div class="section-head">
       <h1 class="section-title">Propiedades en Olavarría</h1>
       <a href="#proceso-operaciones" class="guide-link">
@@ -147,6 +152,11 @@ const {
   /* Espaciado superior del bloque principal del catálogo */
   .catalog-section {
     padding-top: 1.5rem;
+  }
+
+  /* Separa el breadcrumb del título principal del catálogo */
+  .catalog-section :global(.catalog-breadcrumbs) {
+    margin-bottom: 0.75rem;
   }
 
   /* Oculta visualmente el subtítulo de jerarquía H2 manteniendo lectura para lectores de pantalla */

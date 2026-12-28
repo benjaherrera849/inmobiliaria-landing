@@ -5,6 +5,7 @@ import DetallePropiedad from '../../components/propiedad/DetallePropiedad.astro'
 import PropiedadesSimilares from '../../components/propiedad/PropiedadesSimilares.astro';
 import { BRAND_CONTACT } from '../../data/sitio';
 import type { Propiedad } from '../../types/propiedad';
+import type { BreadcrumbItem } from '../../types/ui';
 import {
   fetchCatalogoPublico,
   obtenerCiudades,
@@ -12,6 +13,11 @@ import {
   resolveCoords,
 } from '../../utils/catalogo';
 import { formatShortPinLabel, obtenerCaracteristicasPropiedad } from '../../utils/formato';
+import {
+  construirBreadcrumbSchema,
+  construirPropiedadSchema,
+  normalizarUrlCanonica,
+} from '../../utils/seo';
 
 export async function getStaticPaths() {
   const propiedades = await fetchCatalogoPublico();
@@ -36,46 +42,53 @@ interface Props {
 const { propiedad, similares, ocultarBadgeCiudad } = Astro.props;
 const galeria = propiedad.galeria.length > 0 ? propiedad.galeria : [propiedad.imagen];
 
-const pageTitle = `${propiedad.titulo} | ${BRAND_CONTACT.fullName}`;
-const pageDesc = `${propiedad.tipo} en ${propiedad.operacion.toLowerCase()} en ${propiedad.ubicacion}. ${propiedad.metros} m² · ${propiedad.precio}.`;
+const pageTitle = `${propiedad.titulo} | ${BRAND_CONTACT.brokerFullName} Olavarría`;
+const baseDesc = `${propiedad.tipo} en ${propiedad.operacion.toLowerCase()} en ${propiedad.ubicacion}. ${propiedad.metros} m² · ${propiedad.precio}.`;
+const pageDesc =
+  baseDesc.length < 130 && propiedad.descripcion
+    ? `${baseDesc} ${propiedad.descripcion}`.slice(0, 158).trim()
+    : baseDesc;
+
 const caracteristicas = obtenerCaracteristicasPropiedad(propiedad);
 const coordsMapa = propiedad.coords ?? resolveCoords(propiedad, 0);
 const pinLabel = formatShortPinLabel(propiedad);
 
+const siteBase = Astro.site ?? new URL('https://lucasherrerainmobiliaria.com.ar');
+const siteOrigin = siteBase.origin;
+const canonicalAbsoluta = normalizarUrlCanonica(`/propiedad/${propiedad.id}`, siteBase);
+
 const ogImageSrc =
   typeof propiedad.imagen === 'string'
     ? propiedad.imagen
-    : (await getImage({ src: propiedad.imagen, width: 1200, format: 'webp' })).src;
+    : (await getImage({ src: propiedad.imagen, width: 1200, format: 'jpeg' })).src;
 
-const siteBase = Astro.site?.toString().replace(/\/$/, '') || 'https://lucasherrerainmobiliaria.com.ar';
-const canonicalAbsoluta = `${siteBase}/propiedad/${propiedad.id}`;
-const ogImageAbsoluta = ogImageSrc.startsWith('http') ? ogImageSrc : `${siteBase}${ogImageSrc}`;
+const galeriaUrls = await Promise.all(
+  galeria.map(async (img) => {
+    const src =
+      typeof img === 'string' ? img : (await getImage({ src: img, width: 1200, format: 'jpeg' })).src;
+    return new URL(src, siteBase).toString();
+  }),
+);
 
-const jsonLdPropiedad = {
-  '@context': 'https://schema.org',
-  '@type': 'RealEstateListing',
-  name: propiedad.titulo,
-  description: pageDesc,
-  url: canonicalAbsoluta,
-  image: ogImageAbsoluta,
-  ...(propiedad.precioNumero > 0
-    ? {
-        offers: {
-          '@type': 'Offer',
-          price: propiedad.precioNumero,
-          priceCurrency: propiedad.moneda,
-          availability: 'https://schema.org/InStock',
-        },
-      }
-    : {}),
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: propiedad.ubicacion,
-    addressLocality: propiedad.ciudad || 'Olavarría',
-    addressRegion: 'Buenos Aires',
-    addressCountry: 'AR',
-  },
-};
+const breadcrumbs: BreadcrumbItem[] = [
+  { label: 'Inicio', href: '/' },
+  { label: 'Propiedades', href: '/propiedades' },
+  { label: propiedad.barrio, href: `/propiedades?barrio=${encodeURIComponent(propiedad.barrio)}` },
+  { label: propiedad.titulo },
+];
+
+const extraSchemaNodes = [
+  construirPropiedadSchema(propiedad, canonicalAbsoluta, galeriaUrls, siteOrigin),
+  construirBreadcrumbSchema(
+    [
+      { label: 'Inicio', href: '/' },
+      { label: 'Propiedades', href: '/propiedades' },
+      { label: propiedad.titulo },
+    ],
+    siteOrigin,
+    canonicalAbsoluta,
+  ),
+];
 ---
 
 <Layout
@@ -83,8 +96,9 @@ const jsonLdPropiedad = {
   description={pageDesc}
   ogType="article"
   ogImage={ogImageSrc}
+  ogImageAlt={`${propiedad.titulo} en ${propiedad.barrio}, Olavarría`}
   canonical={`/propiedad/${propiedad.id}`}
-  jsonLd={jsonLdPropiedad}
+  extraSchemaNodes={extraSchemaNodes}
   hideFloatingWhatsApp
   hasMobileStickyBar
 >
@@ -96,6 +110,7 @@ const jsonLdPropiedad = {
       coordsMapa={coordsMapa}
       pinLabel={pinLabel}
       canonicalUrl={canonicalAbsoluta}
+      breadcrumbs={breadcrumbs}
     />
     <PropiedadesSimilares similares={similares} ocultarBadgeCiudad={ocultarBadgeCiudad} />
   </div>

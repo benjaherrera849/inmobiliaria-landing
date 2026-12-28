@@ -162,7 +162,11 @@ const cardSizes = '(min-width: 1024px) 360px, (min-width: 640px) 48vw, 94vw';
         }
       </div>
 
-      <a href={`/propiedad/${propiedad.id}`} class="btn btn-outline btn-sm btn-full icon-hover">
+      <a
+        href={`/propiedad/${propiedad.id}`}
+        class="btn btn-outline btn-sm btn-full icon-hover"
+        aria-label={`Ver detalles de ${propiedad.titulo}`}
+      >
         <span class="icon-hover-default">
           <span>Ver detalles</span>
           <Icono name="arrow-right" size={14} />

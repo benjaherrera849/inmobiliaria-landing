@@ -8,6 +8,7 @@ import {
   OPCIONES_ORDEN_CATALOGO,
   PROPIEDADES_POR_PAGINA,
 } from '../data/sitio';
+import type { BreadcrumbItem } from '../types/ui';
 import {
   fetchCatalogoPublico,
   obtenerBarrios,
@@ -15,17 +16,35 @@ import {
   ordenarPriorizandoAlquiler,
   serializarPropiedadesFiltrables,
 } from '../utils/catalogo';
+import {
+  construirBreadcrumbSchema,
+  construirCatalogoSchema,
+  normalizarUrlCanonica,
+} from '../utils/seo';
 
 const propiedades = ordenarPriorizandoAlquiler(await fetchCatalogoPublico());
 const ciudades = obtenerCiudades(propiedades);
 const barrios = obtenerBarrios(propiedades);
 const filterableData = serializarPropiedadesFiltrables(propiedades);
+
+const siteBase = Astro.site ?? new URL('https://lucasherrerainmobiliaria.com.ar');
+const siteOrigin = siteBase.origin;
+const canonicalUrl = normalizarUrlCanonica('/propiedades', siteBase);
+const breadcrumbs: BreadcrumbItem[] = [
+  { label: 'Inicio', href: '/' },
+  { label: 'Propiedades' },
+];
+const extraSchemaNodes = [
+  construirBreadcrumbSchema(breadcrumbs, siteOrigin, canonicalUrl),
+  ...construirCatalogoSchema(propiedades, canonicalUrl, siteOrigin),
+];
 ---
 
 <Layout
-  title={`Catálogo de propiedades en Olavarría | ${BRAND_CONTACT.fullName}`}
-  description="Explorá departamentos, casas, terrenos y locales en alquiler y venta en Olavarría, Buenos Aires. Filtrá por barrio, ambientes y características."
+  title={`Propiedades en Olavarría: alquiler y venta | ${BRAND_CONTACT.brokerFullName}`}
+  description="Catálogo de casas, departamentos, terrenos y locales en alquiler y venta en Olavarría, Buenos Aires. Filtrá por barrio, ambientes, precio y apto crédito."
   canonical="/propiedades"
+  extraSchemaNodes={extraSchemaNodes}
 >
   <CatalogoPropiedades
     propiedades={propiedades}
@@ -35,6 +54,7 @@ const filterableData = serializarPropiedadesFiltrables(propiedades);
     opcionesOrden={OPCIONES_ORDEN_CATALOGO}
     ocultarBadgeCiudad={ciudades.length <= 1}
     porPagina={PROPIEDADES_POR_PAGINA}
+    breadcrumbs={breadcrumbs}
   />
 
   <ProcesoOperaciones guias={guiasOperacion} />

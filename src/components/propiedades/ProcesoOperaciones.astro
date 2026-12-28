@@ -39,18 +39,22 @@ const operaciones = ['Alquiler', 'Venta'] as const;
         data-sliding-tabs="pill"
       >
         <button
+          id="proceso-tab-Alquiler"
           type="button"
           role="tab"
           aria-selected="true"
+          aria-controls="proceso-panel-Alquiler"
           class="is-active"
           data-process-tab="Alquiler"
         >
           Para alquilar
         </button>
         <button
+          id="proceso-tab-Venta"
           type="button"
           role="tab"
           aria-selected="false"
+          aria-controls="proceso-panel-Venta"
           tabindex="-1"
           data-process-tab="Venta"
         >
@@ -63,7 +67,13 @@ const operaciones = ['Alquiler', 'Venta'] as const;
       operaciones.map((op) => {
         const guia = guias[op];
         return (
-          <div class:list={[{ 'is-hidden': op !== 'Alquiler' }]} data-process-panel={op}>
+          <div
+            id={`proceso-panel-${op}`}
+            role="tabpanel"
+            aria-labelledby={`proceso-tab-${op}`}
+            class:list={[{ 'is-hidden': op !== 'Alquiler' }]}
+            data-process-panel={op}
+          >
             <ol class="steps-grid process-steps">
               {guia.steps.map((paso) => (
                 <li class="card step-card">

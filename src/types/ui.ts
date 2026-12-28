@@ -69,3 +69,18 @@ export interface GuiaOperacion {
   steps: PasoProceso[];
   highlights: BeneficioItem[];
 }
+
+export interface BreadcrumbItem {
+  label: string;
+  href?: string;
+}
+
+export interface FaqItem {
+  pregunta: string;
+  respuesta: string;
+}
+
+export interface AccesoRapidoSeo {
+  label: string;
+  href: string;
+}

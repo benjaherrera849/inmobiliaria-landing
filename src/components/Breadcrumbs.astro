@@ -1,0 +1,86 @@
+---
+import Icono from './Icono.astro';
+import type { BreadcrumbItem } from '../types/ui';
+
+interface Props {
+  items: BreadcrumbItem[];
+  class?: string;
+}
+
+const { items, class: className } = Astro.props;
+---
+
+{
+  items.length > 0 && (
+    <nav aria-label="Ruta de navegación" class:list={['breadcrumbs', className]}>
+      <ol>
+        {items.map((item, idx) => {
+          const isLast = idx === items.length - 1;
+          return (
+            <li>
+              {idx > 0 && <Icono name="chevron-right" size={14} class="sep" />}
+              {item.href && !isLast ? (
+                <a href={item.href}>{item.label}</a>
+              ) : (
+                <span aria-current={isLast ? 'page' : undefined}>{item.label}</span>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  )
+}
+
+<style>
+  /* Ruta de navegación semántica discreta en tonos neutros */
+  .breadcrumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.375rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 0.8125rem;
+    color: var(--color-muted-foreground);
+  }
+
+  /* Alinea cada eslabón con su separador sin romper la lectura en móvil */
+  .breadcrumbs li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-width: 0;
+  }
+
+  .breadcrumbs :global(.sep) {
+    flex-shrink: 0;
+    opacity: 0.65;
+  }
+
+  .breadcrumbs a {
+    text-decoration: none;
+    transition: color 150ms ease;
+  }
+
+  .breadcrumbs a:hover {
+    color: var(--color-primary);
+  }
+
+  /* Resalta la ubicación actual y recorta títulos largos de propiedades en una sola línea */
+  .breadcrumbs span[aria-current='page'] {
+    font-weight: 600;
+    color: var(--color-foreground);
+    max-width: 18rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  @media (min-width: 640px) {
+    .breadcrumbs span[aria-current='page'] {
+      max-width: 28rem;
+    }
+  }
+</style>
