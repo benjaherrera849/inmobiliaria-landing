@@ -1,0 +1,96 @@
+---
+interface Props {
+  ubicacion: string;
+  ciudad?: string;
+  lat: number;
+  lng: number;
+  pinLabel: string;
+}
+
+const { ubicacion, ciudad, lat, lng, pinLabel } = Astro.props;
+const ciudadLimpia = ciudad?.trim();
+const ubicacionLabel =
+  ciudadLimpia && !ubicacion.toLowerCase().includes(ciudadLimpia.toLowerCase())
+    ? `${ubicacion}, ${ciudadLimpia}`
+    : ubicacion;
+---
+
+<section class="location-block" aria-labelledby="ubicacion-heading">
+  <div class="location-head">
+    <h2 id="ubicacion-heading">Ubicación</h2>
+    <p>{ubicacionLabel}</p>
+  </div>
+
+  <div
+    class="card location-map-frame"
+    data-property-location-map
+    data-lat={lat}
+    data-lng={lng}
+    data-pin-label={pinLabel}
+    aria-label={`Mapa de ubicación en ${ubicacionLabel}`}
+  ></div>
+</section>
+
+<script>
+  import { crearMapaUbicacionPropiedad } from '../../utils/mapa-leaflet';
+
+  // Carga Leaflet recién cuando el visitante scrollea hasta el bloque de ubicación de la ficha.
+  const mapEl = document.querySelector<HTMLElement>('[data-property-location-map]');
+  if (mapEl) {
+    const lat = Number(mapEl.dataset.lat);
+    const lng = Number(mapEl.dataset.lng);
+    const pinLabel = mapEl.dataset.pinLabel || '';
+
+    if (Number.isFinite(lat) && Number.isFinite(lng)) {
+      const observador = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            observador.disconnect();
+            void crearMapaUbicacionPropiedad(mapEl, lat, lng, pinLabel);
+          }
+        },
+        { rootMargin: '220px 0px' },
+      );
+      observador.observe(mapEl);
+    }
+  }
+</script>
+
+<style>
+  /* Separación respecto a las características anteriores de la ficha */
+  .location-block {
+    margin-top: 2rem;
+  }
+
+  /* Cabecera de la sección con el título y la ubicación exacta de la propiedad */
+  .location-head h2 {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .location-head p {
+    margin-top: 0.25rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--color-muted-foreground);
+  }
+
+  /* Contenedor del mapa de ubicación con isolation para que los controles no pisen el header */
+  .location-map-frame {
+    margin-top: 0.875rem;
+    height: 16.5rem;
+    overflow: hidden;
+    background-color: var(--color-surface);
+    isolation: isolate;
+  }
+
+  @media (min-width: 640px) {
+    .location-head h2 {
+      font-size: 1.125rem;
+    }
+
+    .location-map-frame {
+      height: 18.5rem;
+    }
+  }
+</style>

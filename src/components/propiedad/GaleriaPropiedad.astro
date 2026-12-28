@@ -1,0 +1,578 @@
+---
+import { getImage, Image } from 'astro:assets';
+import Icono from '../Icono.astro';
+import type { ImagenPropiedad, Operacion, TipoPropiedad } from '../../types/propiedad';
+
+interface Props {
+  propertyId: string;
+  titulo: string;
+  operacion: Operacion;
+  tipo: TipoPropiedad;
+  galeria: ImagenPropiedad[];
+}
+
+const { propertyId, titulo, operacion, tipo, galeria } = Astro.props;
+const mainSizes = '(min-width: 1024px) 1104px, 100vw';
+
+// Resuelve las URLs WebP en alta resolución para abrir cualquier foto a pantalla completa en el Lightbox.
+const lightboxSlides = await Promise.all(
+  galeria.map(async (img, i) => ({
+    src:
+      typeof img === 'string'
+        ? img
+        : (await getImage({ src: img, width: 1600, format: 'webp' })).src,
+    alt: `${titulo} — imagen ${i + 1} de ${galeria.length}`,
+  })),
+);
+---
+
+<section class="gallery-section" data-detail-gallery data-property-id={propertyId}>
+  <div class="gallery-frame">
+    <div class="gallery-track no-scrollbar" data-gallery-track>
+      {
+        galeria.map((img, i) => (
+          <div class="gallery-slide">
+            <button
+              type="button"
+              class="slide-zoom-btn"
+              data-open-lightbox={i}
+              aria-label={`Ampliar imagen ${i + 1} de ${galeria.length}`}
+            >
+              {typeof img === 'string' ? (
+                <img
+                  src={img}
+                  alt={`${titulo} — imagen ${i + 1}`}
+                  width="1200"
+                  height="900"
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                  fetchpriority={i === 0 ? 'high' : undefined}
+                />
+              ) : (
+                <Image
+                  src={img}
+                  alt={`${titulo} — imagen ${i + 1}`}
+                  widths={[640, 1080, 1440]}
+                  sizes={mainSizes}
+                  format="webp"
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                  fetchpriority={i === 0 ? 'high' : undefined}
+                />
+              )}
+            </button>
+          </div>
+        ))
+      }
+    </div>
+
+    <span class="badge-op">{operacion}</span>
+    <span class="badge-tipo">{tipo}</span>
+
+    <button
+      type="button"
+      class="zoom-pill"
+      data-open-lightbox-current
+      aria-label="Ver fotos en pantalla completa"
+    >
+      <Icono name="maximize" size={14} />
+      <span>Ampliar</span>
+    </button>
+
+    {
+      galeria.length > 1 && (
+        <>
+          <button
+            type="button"
+            class="carousel-arrow gallery-arrow is-prev"
+            data-gallery-prev
+            aria-label="Imagen anterior"
+          >
+            <Icono name="chevron-left" size={20} />
+          </button>
+          <button
+            type="button"
+            class="carousel-arrow gallery-arrow is-next"
+            data-gallery-next
+            aria-label="Imagen siguiente"
+          >
+            <Icono name="chevron-right" size={20} />
+          </button>
+          <span class="gallery-counter tabular-nums" data-gallery-counter>
+            1 / {galeria.length}
+          </span>
+        </>
+      )
+    }
+  </div>
+
+  {/* Tira de miniaturas para saltar directo a cualquier foto y ver el total de un vistazo */}
+  {
+    galeria.length > 1 && (
+      <div class="gallery-thumbs no-scrollbar" role="group" aria-label="Miniaturas de la galería">
+        {galeria.map((img, i) => (
+          <button
+            type="button"
+            class:list={['thumb-btn', { 'is-active': i === 0 }]}
+            data-gallery-thumb={i}
+            aria-label={`Ver foto ${i + 1} de ${galeria.length}`}
+            aria-current={i === 0 ? 'true' : undefined}
+          >
+            {typeof img === 'string' ? (
+              <img src={img} alt="" width="160" height="120" loading="lazy" />
+            ) : (
+              <Image src={img} alt="" widths={[180]} sizes="96px" format="webp" loading="lazy" />
+            )}
+          </button>
+        ))}
+      </div>
+    )
+  }
+
+  {/* Visor nativo a pantalla completa (<dialog>) para inspeccionar las fotos sin recorte */}
+  <dialog class="lightbox-dialog" data-lightbox aria-label={`Galería de fotos de ${titulo}`}>
+    <div class="lightbox-shell">
+      <div class="lightbox-bar">
+        <span class="lightbox-counter tabular-nums" data-lightbox-counter>
+          1 / {lightboxSlides.length}
+        </span>
+        <button
+          type="button"
+          class="lightbox-close"
+          data-lightbox-close
+          aria-label="Cerrar visor de fotos"
+        >
+          <Icono name="x" size={20} />
+        </button>
+      </div>
+
+      <div class="lightbox-stage">
+        {
+          lightboxSlides.length > 1 && (
+            <button
+              type="button"
+              class="lightbox-nav is-prev"
+              data-lightbox-prev
+              aria-label="Foto anterior"
+            >
+              <Icono name="chevron-left" size={22} />
+            </button>
+          )
+        }
+
+        <img
+          src={lightboxSlides[0]?.src}
+          alt={lightboxSlides[0]?.alt || titulo}
+          class="lightbox-img"
+          data-lightbox-img
+        />
+
+        {
+          lightboxSlides.length > 1 && (
+            <button
+              type="button"
+              class="lightbox-nav is-next"
+              data-lightbox-next
+              aria-label="Foto siguiente"
+            >
+              <Icono name="chevron-right" size={22} />
+            </button>
+          )
+        }
+      </div>
+    </div>
+  </dialog>
+
+  <script type="application/json" data-lightbox-slides set:html={JSON.stringify(lightboxSlides)} />
+</section>
+
+<script>
+  import { vincularCarruselScroll } from '../../utils/carrusel';
+
+  // Sincroniza flechas, miniaturas, swipe táctil, teclado (ArrowLeft/ArrowRight) y Lightbox nativo.
+  const gallery = document.querySelector<HTMLElement>('[data-detail-gallery]');
+  if (gallery) {
+    const track = gallery.querySelector<HTMLElement>('[data-gallery-track]');
+    const counter = gallery.querySelector('[data-gallery-counter]');
+    const thumbs = Array.from(gallery.querySelectorAll<HTMLButtonElement>('[data-gallery-thumb]'));
+    const lightbox = gallery.querySelector<HTMLDialogElement>('[data-lightbox]');
+    const lightboxImg = gallery.querySelector<HTMLImageElement>('[data-lightbox-img]');
+    const lightboxCounter = gallery.querySelector<HTMLElement>('[data-lightbox-counter]');
+    const slidesDataEl = gallery.querySelector<HTMLScriptElement>('[data-lightbox-slides]');
+    const slides = slidesDataEl?.textContent
+      ? (JSON.parse(slidesDataEl.textContent) as { src: string; alt: string }[])
+      : [];
+
+    const propertyId = gallery.dataset.propertyId || '';
+    const total = slides.length;
+
+    function actualizarLightbox(indice: number) {
+      const slide = slides[indice];
+      if (slide && lightboxImg) {
+        lightboxImg.src = slide.src;
+        lightboxImg.alt = slide.alt;
+      }
+      if (lightboxCounter) {
+        lightboxCounter.textContent = `${indice + 1} / ${total}`;
+      }
+    }
+
+    const carrusel = vincularCarruselScroll({
+      track,
+      total,
+      propertyId,
+      source: 'detail',
+      onChange: (indice) => {
+        if (counter) counter.textContent = `${indice + 1} / ${total}`;
+        thumbs.forEach((btn, i) => {
+          const activa = i === indice;
+          btn.classList.toggle('is-active', activa);
+          if (activa) btn.setAttribute('aria-current', 'true');
+          else btn.removeAttribute('aria-current');
+        });
+        actualizarLightbox(indice);
+      },
+    });
+
+    function abrirLightbox(indice: number) {
+      if (!lightbox || total === 0) return;
+      carrusel.sincronizarIndice(indice);
+      if (track && total > 1) {
+        track.scrollTo({ left: indice * track.clientWidth, behavior: 'auto' });
+      }
+      if (!lightbox.open) lightbox.showModal();
+    }
+
+    gallery.querySelectorAll<HTMLButtonElement>('[data-open-lightbox]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        abrirLightbox(Number(btn.dataset.openLightbox || '0'));
+      });
+    });
+
+    gallery.querySelector('[data-open-lightbox-current]')?.addEventListener('click', () => {
+      abrirLightbox(carrusel.getActual());
+    });
+
+    gallery.querySelector('[data-lightbox-close]')?.addEventListener('click', () => {
+      lightbox?.close();
+    });
+
+    lightbox?.addEventListener('click', (event) => {
+      if (event.target === lightbox) lightbox.close();
+    });
+
+    if (total > 1) {
+      gallery.querySelector('[data-gallery-prev]')?.addEventListener('click', () => {
+        carrusel.irAFoto(carrusel.getActual() - 1);
+      });
+      gallery.querySelector('[data-gallery-next]')?.addEventListener('click', () => {
+        carrusel.irAFoto(carrusel.getActual() + 1);
+      });
+      gallery.querySelector('[data-lightbox-prev]')?.addEventListener('click', () => {
+        carrusel.irAFoto(carrusel.getActual() - 1);
+      });
+      gallery.querySelector('[data-lightbox-next]')?.addEventListener('click', () => {
+        carrusel.irAFoto(carrusel.getActual() + 1);
+      });
+      thumbs.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          carrusel.irAFoto(Number(btn.dataset.galleryThumb || '0'));
+        });
+      });
+
+      window.addEventListener('keydown', (event) => {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        const dentroDeGaleria =
+          Boolean(lightbox?.open) || gallery.contains(document.activeElement);
+        if (!dentroDeGaleria) return;
+        event.preventDefault();
+        carrusel.irAFoto(carrusel.getActual() + (event.key === 'ArrowLeft' ? -1 : 1));
+      });
+    }
+  }
+</script>
+
+<style>
+  /* Separación debajo del enlace "Volver al catálogo" */
+  .gallery-section {
+    margin-top: 0.75rem;
+  }
+
+  /* En móvil usa margen negativo (-1rem) para ocupar de borde a borde; en desktop se redondea */
+  .gallery-frame {
+    position: relative;
+    margin: 0 -1rem;
+    overflow: hidden;
+    background-color: var(--color-surface);
+  }
+
+  /* Pista horizontal con proporción fija 4:3 en móvil para evitar huecos vacíos o recortes verticales */
+  .gallery-track {
+    display: flex;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+  }
+
+  /* Cada slide llena el 100% del alto y ancho del marco sin deformar ni dejar franjas vacías */
+  .gallery-slide {
+    width: 100%;
+    height: 100%;
+    flex-shrink: 0;
+    scroll-snap-align: center;
+  }
+
+  /* Botón limpio que envuelve cada foto para abrir el visor ampliado con un clic o tap */
+  .slide-zoom-btn {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: zoom-in;
+  }
+
+  .gallery-frame :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Tira horizontal de miniaturas clicables debajo de la foto principal */
+  .gallery-thumbs {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.625rem;
+    overflow-x: auto;
+    padding-bottom: 0.125rem;
+  }
+
+  .thumb-btn {
+    position: relative;
+    width: 4.75rem;
+    height: 3.5rem;
+    flex-shrink: 0;
+    padding: 0;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    border: 2px solid transparent;
+    background-color: var(--color-surface);
+    opacity: 0.72;
+    cursor: pointer;
+    transition:
+      opacity 150ms ease,
+      border-color 150ms ease;
+  }
+
+  .thumb-btn:hover {
+    opacity: 0.95;
+  }
+
+  .thumb-btn.is-active {
+    border-color: var(--color-brand);
+    opacity: 1;
+  }
+
+  .thumb-btn :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Amplía las flechas globales .carousel-arrow de 32px a 40px para la foto grande */
+  .gallery-arrow {
+    width: 2.5rem;
+    height: 2.5rem;
+    box-shadow: var(--shadow-card);
+  }
+
+  /* Posicionamiento flotante de .badge-op global y el badge de tipo en la galería */
+  .badge-op,
+  .badge-tipo {
+    position: absolute;
+    top: 0.75rem;
+    pointer-events: none;
+  }
+
+  .badge-op {
+    left: 0.75rem;
+  }
+
+  .badge-tipo {
+    right: 0.75rem;
+    padding: 0.25rem 0.625rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(227, 220, 208, 0.75);
+    background-color: rgba(255, 255, 255, 0.95);
+    color: var(--color-foreground);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  /* Botón compacto inferior izquierdo para indicar claramente que las fotos se pueden ampliar */
+  .zoom-pill {
+    position: absolute;
+    left: 0.75rem;
+    bottom: 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 2.25rem;
+    padding: 0 0.75rem;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: rgba(31, 35, 40, 0.84);
+    color: #ffffff;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 150ms ease;
+  }
+
+  .zoom-pill:hover {
+    background-color: rgba(31, 35, 40, 0.94);
+  }
+
+  /* Pastilla oscura inferior derecha con el contador "1 / 3" */
+  .gallery-counter {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: var(--radius-pill);
+    background-color: rgba(31, 35, 40, 0.78);
+    color: #ffffff;
+    font-size: 0.75rem;
+    font-weight: 500;
+    pointer-events: none;
+  }
+
+  /* Visor nativo a pantalla completa (<dialog>) con fondo oscuro y foto sin recorte */
+  .lightbox-dialog {
+    width: min(72rem, calc(100vw - 1.5rem));
+    max-width: none;
+    max-height: calc(100dvh - 1.5rem);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-lg);
+    background-color: #161412;
+    color: #ffffff;
+    overflow: hidden;
+  }
+
+  .lightbox-dialog::backdrop {
+    background-color: rgba(15, 13, 11, 0.86);
+    backdrop-filter: blur(4px);
+  }
+
+  .lightbox-shell {
+    display: flex;
+    flex-direction: column;
+    height: min(86dvh, 48rem);
+  }
+
+  .lightbox-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .lightbox-counter {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .lightbox-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+    cursor: pointer;
+  }
+
+  .lightbox-close:hover {
+    background-color: rgba(255, 255, 255, 0.18);
+  }
+
+  .lightbox-stage {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    min-height: 0;
+  }
+
+  .lightbox-img {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: var(--radius-sm);
+  }
+
+  .lightbox-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background-color: rgba(22, 20, 18, 0.78);
+    color: #ffffff;
+    cursor: pointer;
+  }
+
+  .lightbox-nav:hover {
+    background-color: rgba(22, 20, 18, 0.95);
+  }
+
+  .lightbox-nav.is-prev {
+    left: 0.75rem;
+  }
+
+  .lightbox-nav.is-next {
+    right: 0.75rem;
+  }
+
+  @media (min-width: 640px) {
+    .gallery-section {
+      margin-top: 0.875rem;
+    }
+
+    .gallery-frame {
+      margin: 0;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--color-border);
+    }
+
+    /* Altura acotada en desktop (máx. 448px) para que precio, título y contacto entren arriba del fold */
+    .gallery-track {
+      aspect-ratio: 16 / 9;
+      max-height: 28rem;
+    }
+
+    .thumb-btn {
+      width: 5.5rem;
+      height: 3.75rem;
+    }
+  }
+</style>

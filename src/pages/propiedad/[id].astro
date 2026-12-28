@@ -1,0 +1,102 @@
+---
+import { getImage } from 'astro:assets';
+import Layout from '../../layouts/Layout.astro';
+import DetallePropiedad from '../../components/propiedad/DetallePropiedad.astro';
+import PropiedadesSimilares from '../../components/propiedad/PropiedadesSimilares.astro';
+import { BRAND_CONTACT } from '../../data/sitio';
+import type { Propiedad } from '../../types/propiedad';
+import {
+  fetchCatalogoPublico,
+  obtenerCiudades,
+  obtenerSimilares,
+  resolveCoords,
+} from '../../utils/catalogo';
+import { formatShortPinLabel, obtenerCaracteristicasPropiedad } from '../../utils/formato';
+
+export async function getStaticPaths() {
+  const propiedades = await fetchCatalogoPublico();
+  const ocultarBadgeCiudad = obtenerCiudades(propiedades).length <= 1;
+
+  return propiedades.map((propiedad) => ({
+    params: { id: propiedad.id },
+    props: {
+      propiedad,
+      similares: obtenerSimilares(propiedad, propiedades, 3),
+      ocultarBadgeCiudad,
+    },
+  }));
+}
+
+interface Props {
+  propiedad: Propiedad;
+  similares: Propiedad[];
+  ocultarBadgeCiudad: boolean;
+}
+
+const { propiedad, similares, ocultarBadgeCiudad } = Astro.props;
+const galeria = propiedad.galeria.length > 0 ? propiedad.galeria : [propiedad.imagen];
+
+const pageTitle = `${propiedad.titulo} | ${BRAND_CONTACT.fullName}`;
+const pageDesc = `${propiedad.tipo} en ${propiedad.operacion.toLowerCase()} en ${propiedad.ubicacion}. ${propiedad.metros} m² · ${propiedad.precio}.`;
+const caracteristicas = obtenerCaracteristicasPropiedad(propiedad);
+const coordsMapa = propiedad.coords ?? resolveCoords(propiedad, 0);
+const pinLabel = formatShortPinLabel(propiedad);
+
+const ogImageSrc =
+  typeof propiedad.imagen === 'string'
+    ? propiedad.imagen
+    : (await getImage({ src: propiedad.imagen, width: 1200, format: 'webp' })).src;
+
+const siteBase = Astro.site?.toString().replace(/\/$/, '') || 'https://lucasherrerainmobiliaria.com.ar';
+const canonicalAbsoluta = `${siteBase}/propiedad/${propiedad.id}`;
+const ogImageAbsoluta = ogImageSrc.startsWith('http') ? ogImageSrc : `${siteBase}${ogImageSrc}`;
+
+const jsonLdPropiedad = {
+  '@context': 'https://schema.org',
+  '@type': 'RealEstateListing',
+  name: propiedad.titulo,
+  description: pageDesc,
+  url: canonicalAbsoluta,
+  image: ogImageAbsoluta,
+  ...(propiedad.precioNumero > 0
+    ? {
+        offers: {
+          '@type': 'Offer',
+          price: propiedad.precioNumero,
+          priceCurrency: propiedad.moneda,
+          availability: 'https://schema.org/InStock',
+        },
+      }
+    : {}),
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: propiedad.ubicacion,
+    addressLocality: propiedad.ciudad || 'Olavarría',
+    addressRegion: 'Buenos Aires',
+    addressCountry: 'AR',
+  },
+};
+---
+
+<Layout
+  title={pageTitle}
+  description={pageDesc}
+  ogType="article"
+  ogImage={ogImageSrc}
+  canonical={`/propiedad/${propiedad.id}`}
+  jsonLd={jsonLdPropiedad}
+  hideFloatingWhatsApp
+  hasMobileStickyBar
+>
+  <div class="container">
+    <DetallePropiedad
+      propiedad={propiedad}
+      galeria={galeria}
+      caracteristicas={caracteristicas}
+      coordsMapa={coordsMapa}
+      pinLabel={pinLabel}
+      canonicalUrl={canonicalAbsoluta}
+    />
+    <PropiedadesSimilares similares={similares} ocultarBadgeCiudad={ocultarBadgeCiudad} />
+  </div>
+</Layout>

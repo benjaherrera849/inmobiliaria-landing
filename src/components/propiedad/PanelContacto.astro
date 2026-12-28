@@ -1,0 +1,290 @@
+---
+import Icono from '../Icono.astro';
+import { BRAND_CONTACT } from '../../data/sitio';
+import type { Propiedad } from '../../types/propiedad';
+import { buildWhatsAppUrl } from '../../utils/formato';
+
+interface Props {
+  propiedad: Propiedad;
+  canonicalUrl?: string;
+}
+
+const { propiedad, canonicalUrl } = Astro.props;
+const codigoRef = propiedad.id.toUpperCase();
+const whatsappHref = buildWhatsAppUrl(
+  `Hola! Quiero consultar por Ref. ${codigoRef} — "${propiedad.titulo}" (${propiedad.precio}, ${propiedad.ubicacion})${canonicalUrl ? `\n${canonicalUrl}` : ''}`,
+);
+const zonaTexto = propiedad.ciudad ? `${propiedad.barrio}, ${propiedad.ciudad}` : propiedad.barrio;
+---
+
+<aside class="card contact-card">
+  <h2>Consultar por esta propiedad</h2>
+  <p class="contact-desc">Te respondemos rápido y coordinamos una visita en {zonaTexto}.</p>
+
+  <div class="direct-actions">
+    <a
+      href={whatsappHref}
+      target="_blank"
+      rel="noreferrer noopener"
+      class="btn btn-whatsapp btn-lg btn-full icon-hover"
+      data-wa-track="detail_sidebar"
+      data-property-id={propiedad.id}
+    >
+      <span class="icon-hover-default">
+        <Icono name="whatsapp" size={16} />
+        <span>Escribir por WhatsApp</span>
+      </span>
+      <span class="icon-hover-badge" aria-hidden="true">
+        <Icono name="whatsapp" size={18} />
+      </span>
+    </a>
+
+    <a href={BRAND_CONTACT.phoneHref} class="btn btn-outline btn-full">
+      <Icono name="phone" size={16} class="text-primary" />
+      <span>{BRAND_CONTACT.phoneDisplay}</span>
+    </a>
+
+    <a
+      href={`mailto:${BRAND_CONTACT.email}`}
+      title={BRAND_CONTACT.email}
+      class="btn btn-outline btn-full"
+    >
+      <Icono name="mail" size={16} class="text-primary" />
+      <span>Enviar correo</span>
+    </a>
+  </div>
+
+  <p class="office-hours">
+    <Icono name="clock" size={14} class="text-primary" />
+    <span>{BRAND_CONTACT.hours}</span>
+  </p>
+
+  <hr class="divider" />
+
+  <form
+    class="inquiry-form"
+    data-inquiry-form
+    data-property-id={propiedad.id}
+    data-property-title={propiedad.titulo}
+    data-property-barrio={propiedad.barrio}
+    data-property-op={propiedad.operacion}
+    novalidate
+  >
+    <p>¿Preferís que te llamemos nosotros?</p>
+    <input
+      type="text"
+      name="nombre"
+      placeholder="Tu nombre"
+      aria-label="Tu nombre"
+      autocomplete="name"
+      class="field-input"
+    />
+    <input
+      type="tel"
+      name="telefono"
+      placeholder="Tu WhatsApp o teléfono"
+      aria-label="Tu WhatsApp o teléfono"
+      autocomplete="tel"
+      class="field-input"
+    />
+    <button type="submit" class="btn btn-primary btn-full icon-hover">
+      <span class="icon-hover-default">
+        <Icono name="send" size={16} />
+        <span>Enviar consulta</span>
+      </span>
+      <span class="icon-hover-badge" aria-hidden="true">
+        <Icono name="send" size={18} />
+      </span>
+    </button>
+  </form>
+</aside>
+
+{/* Barra fija inferior mobile en la zona del pulgar */}
+<div class="mobile-sticky-bar">
+  <a
+    href={whatsappHref}
+    target="_blank"
+    rel="noreferrer noopener"
+    class="btn btn-whatsapp btn-lg"
+    data-wa-track="detail_sticky"
+    data-property-id={propiedad.id}
+  >
+    <Icono name="whatsapp" size={16} />
+    <span>Consultar por WhatsApp</span>
+  </a>
+  <a href={BRAND_CONTACT.phoneHref} aria-label="Llamar por teléfono" class="sticky-call-btn">
+    <Icono name="phone" size={20} class="text-primary" />
+  </a>
+</div>
+
+<script>
+  import { notifyToast, trackEvent } from '../../utils/analytics';
+
+  // Registra en analítica si el click a WhatsApp salió del panel lateral o de la barra fija móvil.
+  document.querySelectorAll<HTMLAnchorElement>('[data-wa-track]').forEach((link) => {
+    link.addEventListener('click', () => {
+      const source = link.dataset.waTrack === 'detail_sticky' ? 'detail_sticky' : 'detail_sidebar';
+      trackEvent('click_whatsapp', {
+        ...(link.dataset.propertyId ? { property_id: link.dataset.propertyId } : {}),
+        source,
+      });
+    });
+  });
+
+  // Valida y envía el formulario rápido de consulta de la ficha (listo para conectar al backend).
+  const form = document.querySelector<HTMLFormElement>('[data-inquiry-form]');
+  const nombreInput = form?.elements.namedItem('nombre') as HTMLInputElement | null;
+  const telefonoInput = form?.elements.namedItem('telefono') as HTMLInputElement | null;
+
+  [nombreInput, telefonoInput].forEach((campo) => {
+    campo?.addEventListener('input', () => campo.removeAttribute('aria-invalid'));
+  });
+
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+
+    const datos = new FormData(form);
+    const nombre = String(datos.get('nombre') || '').trim();
+    const telefono = String(datos.get('telefono') || '').trim();
+
+    const faltantes: HTMLInputElement[] = [];
+    if (!nombre && nombreInput) faltantes.push(nombreInput);
+    if (!telefono && telefonoInput) faltantes.push(telefonoInput);
+
+    if (faltantes.length > 0) {
+      faltantes.forEach((campo) => campo.setAttribute('aria-invalid', 'true'));
+      faltantes[0]?.focus();
+      notifyToast({
+        type: 'error',
+        title: 'Completá tu nombre y teléfono para enviar la consulta.',
+      });
+      return;
+    }
+
+    trackEvent('submit_property_inquiry', {
+      property_id: form.dataset.propertyId || '',
+      barrio: form.dataset.propertyBarrio || '',
+      operacion: form.dataset.propertyOp || '',
+    });
+
+    notifyToast({
+      type: 'success',
+      title: 'Consulta enviada a Lucas Herrera',
+      description: `Recibimos tu consulta por ${form.dataset.propertyTitle || 'esta propiedad'}. Lucas te escribirá a la brevedad.`,
+    });
+
+    form.reset();
+  });
+</script>
+
+<style>
+  /* Extiende .card para el panel de contacto; en desktop queda sticky al scrollear la ficha */
+  .contact-card {
+    height: fit-content;
+    padding: 1rem;
+  }
+
+  .contact-card h2 {
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  /* Texto aclaratorio con el barrio/ciudad de la propiedad */
+  .contact-desc {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--color-muted-foreground);
+  }
+
+  /* Columna de accesos directos (WhatsApp, teléfono, mail) */
+  .direct-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    margin-top: 1rem;
+  }
+
+  /* Horario de atención de oficina debajo de los canales directos */
+  .office-hours {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.875rem;
+    font-size: 0.75rem;
+    color: var(--color-muted-foreground);
+  }
+
+  /* Línea divisoria entre contacto directo y formulario de llamada */
+  .divider {
+    margin: 1.25rem 0;
+    border: 0;
+    border-top: 1px solid var(--color-border);
+  }
+
+  /* Formulario corto de 2 campos (nombre + teléfono) */
+  .inquiry-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .inquiry-form p {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--color-muted-foreground);
+  }
+
+  /* Barra fija inferior exclusiva de móvil (< 1024px) en la zona del pulgar */
+  .mobile-sticky-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.5rem;
+    padding: 0.75rem 0.75rem calc(0.75rem + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--color-border);
+    background-color: var(--color-glass);
+    box-shadow: var(--shadow-float);
+    backdrop-filter: blur(8px);
+  }
+
+  /* Botón cuadrado de llamada directa (48x48px) al lado de WhatsApp en móvil */
+  .sticky-call-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    background-color: var(--color-surface-soft);
+    text-decoration: none;
+    transition: background-color 150ms ease;
+  }
+
+  .sticky-call-btn:hover {
+    background-color: var(--color-accent);
+  }
+
+  @media (min-width: 640px) {
+    .contact-card {
+      padding: 1.5rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .contact-card {
+      position: sticky;
+      top: 5.5rem;
+    }
+
+    .mobile-sticky-bar {
+      display: none;
+    }
+  }
+</style>
